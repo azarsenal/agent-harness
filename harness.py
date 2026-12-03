@@ -1,4 +1,4 @@
-"""Draft a support reply. With --live, a Claude model writes it."""
+"""Draft a support reply. With --live, a Claude model writes it, and a stopped run resumes."""
 
 import argparse
 from contextlib import closing
@@ -23,7 +23,16 @@ CREATE TABLE IF NOT EXISTS drafts (
     account_id TEXT NOT NULL REFERENCES accounts(id),
     body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS checkpoints (
+    ticket_id TEXT PRIMARY KEY,
+    messages TEXT NOT NULL,
+    status TEXT NOT NULL
+);
 """
+
+
+class Stopped(Exception):
+    """The run stopped on purpose after the lookup; its checkpoint is saved."""
 
 LOOKUP_TOOL = {
     "name": "lookup_account",
@@ -95,6 +104,24 @@ def template_reply(connection, ticket):
     )
 
 
+def load_checkpoint(connection, ticket):
+    row = connection.execute(
+        "SELECT messages FROM checkpoints WHERE ticket_id = ? AND status = 'running'",
+        (ticket["ticket_id"],),
+    ).fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def save_checkpoint(connection, ticket, messages, status="running"):
+    # Saved exactly as the API returned it, so a resumed run can send it back unchanged.
+    with connection:
+        connection.execute(
+            "INSERT INTO checkpoints VALUES (?, ?, ?) ON CONFLICT(ticket_id) "
+            "DO UPDATE SET messages = excluded.messages, status = excluded.status",
+            (ticket["ticket_id"], json.dumps(messages), status),
+        )
+
+
 def run_tool(connection, ticket, block):
     # The harness decides what the model may see: only this ticket's account.
     asked = block.input.get("account_id")
@@ -110,7 +137,7 @@ def run_tool(connection, ticket, block):
             "content": result, "is_error": failed}
 
 
-def model_reply(connection, ticket):
+def model_reply(connection, ticket, stop_after_lookup=False):
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise ValueError("Set ANTHROPIC_API_KEY first. The README shows how.")
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
@@ -118,7 +145,11 @@ def model_reply(connection, ticket):
         f"Ticket {ticket['ticket_id']} from account {ticket['account_id']}:\n"
         f"{ticket.get('message', 'The customer needs help with their account.')}"
     )
-    messages = [{"role": "user", "content": request}]
+    messages = load_checkpoint(connection, ticket)
+    if messages:
+        print(f"Resuming {ticket['ticket_id']} from its checkpoint ({len(messages)} messages)")
+    else:
+        messages = [{"role": "user", "content": request}]
     for _ in range(MAX_STEPS):
         response = client.beta.messages.create(
             model=MODEL,
@@ -136,19 +167,23 @@ def model_reply(connection, ticket):
             if not reply.strip():
                 raise ValueError("The model returned an empty reply.")
             return reply.strip()
-        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "assistant",
+                         "content": [b.to_dict(mode="json") for b in response.content]})
         results = [run_tool(connection, ticket, block)
                    for block in response.content if block.type == "tool_use"]
         messages.append({"role": "user", "content": results})
+        save_checkpoint(connection, ticket, messages)
+        if stop_after_lookup:
+            raise Stopped("Stopped after the lookup. Run it again to resume.")
     raise ValueError(f"The model took more than {MAX_STEPS} steps.")
 
 
-def save_draft(database, ticket, live=False):
+def save_draft(database, ticket, live=False, stop_after_lookup=False):
     with closing(open_database(database)) as connection:
         if has_draft(connection, ticket):
             return None
         if live:
-            body = model_reply(connection, ticket)  # no lock held while we wait
+            body = model_reply(connection, ticket, stop_after_lookup)  # no lock held
         else:
             body = template_reply(connection, ticket)
         with connection:
@@ -160,6 +195,10 @@ def save_draft(database, ticket, live=False):
                 "INSERT INTO drafts (ticket_id, account_id, body) VALUES (?, ?, ?)",
                 (ticket["ticket_id"], ticket["account_id"], body),
             )
+            connection.execute(
+                "UPDATE checkpoints SET status = 'done' WHERE ticket_id = ?",
+                (ticket["ticket_id"],),
+            )
         return body
 
 
@@ -168,10 +207,17 @@ def main():
     parser.add_argument("ticket", type=Path, help="Path to a JSON ticket")
     parser.add_argument("--db", type=Path, default=Path("data/harness.sqlite3"))
     parser.add_argument("--live", action="store_true", help="Ask a Claude model")
+    parser.add_argument("--stop-after-lookup", action="store_true",
+                        help="Stop on purpose after the first lookup (to practice resuming)")
     args = parser.parse_args()
     try:
         ticket = read_ticket(args.ticket)
-        body = save_draft(args.db, ticket, live=args.live)
+        body = save_draft(args.db, ticket, live=args.live,
+                          stop_after_lookup=args.stop_after_lookup)
+    except Stopped as stop:
+        parser.exit(0, f"{stop}\n")
+    except KeyboardInterrupt:
+        parser.exit(130, "\nInterrupted. Run it again to resume from the last checkpoint.\n")
     except (OSError, ValueError, sqlite3.Error, anthropic.AnthropicError) as error:
         parser.exit(1, f"Error: {error}\n")
     if body and args.live:

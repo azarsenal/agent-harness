@@ -3,7 +3,7 @@
 A small support-ticket agent in plain Python. It reads a ticket, looks up the
 account in a SQLite database, and saves a reply draft. Episodes 1 and 2 run it with no
 model. Episode 3 adds `--live`: a Claude model asks the harness for the account, then
-writes the reply. The video series walks through every step.
+writes the reply. Episode 4 saves a checkpoint after every step, so a stopped run resumes. The video series walks through every step.
 
 Each episode has its own branch (`episode-02`, `episode-03`, …) holding exactly the code that
 episode shows. `main` is the latest. Download the branch for the episode you're watching.
@@ -32,16 +32,16 @@ pwd
 ## 3. Get the files (pick one way)
 
 **Way one: GitHub.** Open the branch for your episode (the link in the video description;
-this copy is `episode-03`),
+this copy is `episode-04`),
 click **Code** → **Download ZIP**. Safari usually unzips it in Downloads; otherwise
 double-click the zip in Finder. Then:
 
 ```sh
-cp -R ~/Downloads/agent-harness-episode-03/. ~/Projects/agent-harness/
+cp -R ~/Downloads/agent-harness-episode-04/. ~/Projects/agent-harness/
 ```
 
 **Way two: the zip file from the video description** (`agent-harness-files.zip`, on the
-repository's release for your episode, here Episode 3). Download it, unzip it in
+repository's release for your episode, here Episode 4). Download it, unzip it in
 Downloads the same way, then:
 
 ```sh
@@ -185,6 +185,67 @@ sees the saved draft and stops before it calls the model, so a retry costs nothi
   the model gets an error instead.
 - **The write.** The model never touches the database. It returns text; the harness saves it,
   once per ticket.
+
+## 11. Stop a run after the lookup (episode 4)
+
+A new ticket, `T-102`, asks about adding a second person. Run it, but stop on purpose
+right after the lookup:
+
+```sh
+python harness.py examples/team-ticket.json --live --stop-after-lookup
+```
+
+```text
+Model asked: lookup_account('A-100')
+Harness answered: {"name": "Jordan", "plan": "Starter"}
+Stopped after the lookup. Run it again to resume.
+```
+
+Pressing Control-C during a live run does the same thing at whatever step it reached.
+
+## 12. Look at the checkpoint
+
+Open the database first, on its own:
+
+```sh
+sqlite3 -readonly data/harness.sqlite3
+```
+
+The prompt changes to `sqlite>`. Now type or paste these three lines there (typing them at the
+`sqlite>` prompt keeps zsh from changing the `$` in them):
+
+```sql
+SELECT ticket_id, status, json_array_length(messages) FROM checkpoints;
+SELECT json_extract(messages, '$[2].content[0].content') FROM checkpoints;
+.quit
+```
+
+Expected:
+
+```text
+T-102|running|3
+{"name": "Jordan", "plan": "Starter"}
+```
+
+The checkpoint is the whole conversation so far: the ticket, the model's request, and the
+lookup result. There is no draft yet.
+
+## 13. Resume
+
+```sh
+python harness.py examples/team-ticket.json --live
+```
+
+```text
+Resuming T-102 from its checkpoint (3 messages)
+Reply:
+Hi Jordan, …
+Draft T-102 is in /Users/<you>/Projects/agent-harness/data/harness.sqlite3
+```
+
+No `Model asked` line this time: the harness sent the saved conversation back exactly as
+the model wrote it, so the model went straight to the reply. The checkpoint's status is now
+`done`, and running it again changes nothing.
 
 ## Coming back later
 

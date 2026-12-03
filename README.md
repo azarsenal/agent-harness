@@ -31,16 +31,17 @@ pwd
 
 ## 3. Get the files (pick one way)
 
-**Way one: GitHub.** Open the `episode-02` branch (the link in the video description),
+**Way one: GitHub.** Open the branch for your episode (the link in the video description;
+this copy is `episode-03`),
 click **Code** → **Download ZIP**. Safari usually unzips it in Downloads; otherwise
 double-click the zip in Finder. Then:
 
 ```sh
-cp -R ~/Downloads/agent-harness-episode-02/. ~/Projects/agent-harness/
+cp -R ~/Downloads/agent-harness-episode-03/. ~/Projects/agent-harness/
 ```
 
 **Way two: the zip file from the video description** (`agent-harness-files.zip`, on the
-repository's Episode 2 release). Download it, unzip it in
+repository's release for your episode, here Episode 3). Download it, unzip it in
 Downloads the same way, then:
 
 ```sh

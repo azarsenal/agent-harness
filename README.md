@@ -1,8 +1,9 @@
 # Agent harness: first run on a Mac
 
 A small support-ticket agent in plain Python. It reads a ticket, looks up the
-account in a SQLite database, and saves a reply draft. It needs no API key
-and nothing from pip. Episodes 1 and 2 of the video series walk through every step.
+account in a SQLite database, and saves a reply draft. Episodes 1 and 2 run it with no
+model. Episode 3 adds `--live`: a Claude model asks the harness for the account, then
+writes the reply. The video series walks through every step.
 
 Each episode has its own branch (`episode-02`, `episode-03`, …) holding exactly the code that
 episode shows. `main` is the latest. Download the branch for the episode you're watching.
@@ -88,7 +89,12 @@ python -c 'import sqlite3; print(sqlite3.sqlite_version)'
 ```
 
 The pip path includes `.venv`. The second line prints SQLite's version
-(for example `3.53.3`). SQLite is part of Python, so there is nothing to install yet.
+(for example `3.53.3`). SQLite is part of Python. From episode 3 on, also install the
+one library the harness uses:
+
+```sh
+python -m pip install -r requirements.txt
+```
 
 ## 5. Run the agent
 
@@ -103,7 +109,8 @@ Draft T-100 is in /Users/<you>/Projects/agent-harness/data/harness.sqlite3
 ```
 
 The harness reads the ticket, looks up account `A-100` (Jordan, Starter plan), and
-saves one reply in the `drafts` table. The lookup and the save happen in one transaction.
+saves one reply in the `drafts` table. Just before it writes, it checks again for an
+existing draft inside a transaction, so two runs at once still save only one reply.
 
 ## 6. Look inside the database
 
@@ -133,6 +140,51 @@ sqlite3 -readonly data/harness.sqlite3 'SELECT COUNT(*) FROM drafts;'
 
 It prints `1`. The harness checks for an existing draft before it writes, so a retry never makes a second one.
 
+## 8. Get an API key (episode 3)
+
+1. Open [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys)
+   and sign in or create an account. A new account needs credits under **Billing** first.
+   Each live run costs a small fraction of a dollar.
+2. Click **Create Key**, name it `agent-harness`, and copy it. You only see it once.
+3. In Terminal, run this line, paste the key when it asks, and press Return:
+
+```sh
+read -s "ANTHROPIC_API_KEY?Paste your key, then press Return: " && export ANTHROPIC_API_KEY
+```
+
+Nothing shows while you paste. That keeps the key off your screen and out of your
+Terminal history. It lasts until you close this Terminal window. Never put the key in a
+file you share or commit.
+
+## 9. Run it live
+
+```sh
+python harness.py examples/plan-ticket.json --live
+```
+
+The new ticket (`T-101`) has a message from the customer. You'll see the model ask the
+harness for the account, the harness answer, then the reply the model wrote:
+
+```text
+Model asked: lookup_account('A-100')
+Harness answered: {"name": "Jordan", "plan": "Starter"}
+Reply:
+Hi Jordan, …
+Draft T-101 is in /Users/<you>/Projects/agent-harness/data/harness.sqlite3
+```
+
+The model's wording changes from run to run. Run the same command again: the harness
+sees the saved draft and stops before it calls the model, so a retry costs nothing.
+
+## 10. What the harness controls
+
+- **The loop.** `model_reply` sends the ticket, runs each tool the model asks for, sends the
+  result back, and stops after `MAX_STEPS` (5) rounds.
+- **The data.** `run_tool` only answers for the ticket's own account. Ask for any other and
+  the model gets an error instead.
+- **The write.** The model never touches the database. It returns text; the harness saves it,
+  once per ticket.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:
@@ -141,6 +193,8 @@ Your files and the database stay on disk. In a new Terminal window:
 cd ~/Projects/agent-harness
 source .venv/bin/activate
 ```
+
+For live runs, set the key again with the `read -s` line from step 8.
 
 ## Diagram
 

@@ -1,4 +1,4 @@
-"""Draft a support reply. With --live, a Claude model writes it, and a stopped run resumes."""
+"""Draft a support reply. With --live, a Claude model writes it. Stopped runs resume, slow lookups retry."""
 
 import argparse
 from contextlib import closing
@@ -6,11 +6,13 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import time
 
 import anthropic
 
 MODEL = "claude-opus-5-5"
 MAX_STEPS = 5
+LOOKUP_TRIES = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS accounts (
@@ -96,6 +98,26 @@ def lookup_account(connection, account_id):
     return {"name": account[0], "plan": account[1]}
 
 
+def fetch_account(connection, account_id, attempt, timeouts):
+    # Stands in for an account service across the network, which can be slow.
+    if attempt <= timeouts:  # --timeouts N: the first N tries time out, for practice
+        raise TimeoutError
+    return lookup_account(connection, account_id)
+
+
+def lookup_with_retries(connection, account_id, timeouts=0):
+    # Safe to retry: a lookup only reads, so trying again changes nothing.
+    for attempt in range(1, LOOKUP_TRIES + 1):
+        try:
+            return fetch_account(connection, account_id, attempt, timeouts)
+        except TimeoutError:
+            if attempt == LOOKUP_TRIES:
+                raise TimeoutError(f"The lookup timed out {LOOKUP_TRIES} times. Run it again later.")
+            print(f"Lookup timed out (try {attempt} of {LOOKUP_TRIES}). "
+                  f"Trying again in {attempt} s.")
+            time.sleep(attempt)  # wait a little longer each time
+
+
 def template_reply(connection, ticket):
     account = lookup_account(connection, ticket["account_id"])
     return (
@@ -122,22 +144,22 @@ def save_checkpoint(connection, ticket, messages, status="running"):
         )
 
 
-def run_tool(connection, ticket, block):
+def run_tool(connection, ticket, block, timeouts=0):
     # The harness decides what the model may see: only this ticket's account.
     asked = block.input.get("account_id")
+    print(f"Model asked: {block.name}({asked!r})")
     if block.name != "lookup_account":
         result, failed = f"Unknown tool: {block.name}", True
     elif asked != ticket["account_id"]:
         result, failed = "You may only look up this ticket's account.", True
     else:
-        result, failed = json.dumps(lookup_account(connection, asked)), False
-    print(f"Model asked: {block.name}({asked!r})")
+        result, failed = json.dumps(lookup_with_retries(connection, asked, timeouts)), False
     print(f"Harness answered: {result}")
     return {"type": "tool_result", "tool_use_id": block.id,
             "content": result, "is_error": failed}
 
 
-def model_reply(connection, ticket, stop_after_lookup=False):
+def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0):
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise ValueError("Set ANTHROPIC_API_KEY first. The README shows how.")
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
@@ -169,7 +191,7 @@ def model_reply(connection, ticket, stop_after_lookup=False):
             return reply.strip()
         messages.append({"role": "assistant",
                          "content": [b.to_dict(mode="json") for b in response.content]})
-        results = [run_tool(connection, ticket, block)
+        results = [run_tool(connection, ticket, block, timeouts)
                    for block in response.content if block.type == "tool_use"]
         messages.append({"role": "user", "content": results})
         save_checkpoint(connection, ticket, messages)
@@ -178,12 +200,12 @@ def model_reply(connection, ticket, stop_after_lookup=False):
     raise ValueError(f"The model took more than {MAX_STEPS} steps.")
 
 
-def save_draft(database, ticket, live=False, stop_after_lookup=False):
+def save_draft(database, ticket, live=False, stop_after_lookup=False, timeouts=0):
     with closing(open_database(database)) as connection:
         if has_draft(connection, ticket):
             return None
         if live:
-            body = model_reply(connection, ticket, stop_after_lookup)  # no lock held
+            body = model_reply(connection, ticket, stop_after_lookup, timeouts)  # no lock held
         else:
             body = template_reply(connection, ticket)
         with connection:
@@ -209,11 +231,13 @@ def main():
     parser.add_argument("--live", action="store_true", help="Ask a Claude model")
     parser.add_argument("--stop-after-lookup", action="store_true",
                         help="Stop on purpose after the first lookup (to practice resuming)")
+    parser.add_argument("--timeouts", type=int, default=0, metavar="N",
+                        help="Pretend the first N lookup tries time out (to practice retries)")
     args = parser.parse_args()
     try:
         ticket = read_ticket(args.ticket)
         body = save_draft(args.db, ticket, live=args.live,
-                          stop_after_lookup=args.stop_after_lookup)
+                          stop_after_lookup=args.stop_after_lookup, timeouts=args.timeouts)
     except Stopped as stop:
         parser.exit(0, f"{stop}\n")
     except KeyboardInterrupt:

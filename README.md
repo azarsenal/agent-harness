@@ -3,7 +3,9 @@
 A small support-ticket agent in plain Python. It reads a ticket, looks up the
 account in a SQLite database, and saves a reply draft. Episodes 1 and 2 run it with no
 model. Episode 3 adds `--live`: a Claude model asks the harness for the account, then
-writes the reply. Episode 4 saves a checkpoint after every step, so a stopped run resumes. The video series walks through every step.
+writes the reply. Episode 4 saves a checkpoint after every step, so a stopped run resumes.
+Episode 5 retries a slow account lookup a few times, then gives up cleanly. The video series
+walks through every step.
 
 Each episode has its own branch (`episode-02`, `episode-03`, …) holding exactly the code that
 episode shows. `main` is the latest. Download the branch for the episode you're watching.
@@ -32,16 +34,16 @@ pwd
 ## 3. Get the files (pick one way)
 
 **Way one: GitHub.** Open the branch for your episode (the link in the video description;
-this copy is `episode-04`),
+this copy is `episode-05`),
 click **Code** → **Download ZIP**. Safari usually unzips it in Downloads; otherwise
 double-click the zip in Finder. Then:
 
 ```sh
-cp -R ~/Downloads/agent-harness-episode-04/. ~/Projects/agent-harness/
+cp -R ~/Downloads/agent-harness-episode-05/. ~/Projects/agent-harness/
 ```
 
 **Way two: the zip file from the video description** (`agent-harness-files.zip`, on the
-repository's release for your episode, here Episode 4). Download it, unzip it in
+repository's release for your episode, here Episode 5). Download it, unzip it in
 Downloads the same way, then:
 
 ```sh
@@ -246,6 +248,58 @@ Draft T-102 is in /Users/<you>/Projects/agent-harness/data/harness.sqlite3
 No `Model asked` line this time: the harness sent the saved conversation back exactly as
 the model wrote it, so the model went straight to the reply. The checkpoint's status is now
 `done`, and running it again changes nothing.
+
+## 14. When every try times out (episode 5)
+
+In real life the account data often lives on another server, and sometimes it doesn't answer
+in time. The harness tries the lookup up to 3 times (`LOOKUP_TRIES`) and waits a little longer
+before each new try. To practice, `--timeouts N` pretends the first N tries time out. A new
+ticket, `T-103`, asks how to change an email address. First, let every try time out:
+
+```sh
+python harness.py examples/email-ticket.json --live --timeouts 3
+```
+
+```text
+Model asked: lookup_account('A-100')
+Lookup timed out (try 1 of 3). Trying again in 1 s.
+Lookup timed out (try 2 of 3). Trying again in 2 s.
+Error: The lookup timed out 3 times. Run it again later.
+```
+
+The harness stops instead of guessing, and saves no draft.
+
+## 15. A slow lookup that gets through
+
+Now only the first 2 tries time out:
+
+```sh
+python harness.py examples/email-ticket.json --live --timeouts 2
+```
+
+```text
+Model asked: lookup_account('A-100')
+Lookup timed out (try 1 of 3). Trying again in 1 s.
+Lookup timed out (try 2 of 3). Trying again in 2 s.
+Harness answered: {"name": "Jordan", "plan": "Starter"}
+Reply:
+Hi Jordan, …
+Draft T-103 is in /Users/<you>/Projects/agent-harness/data/harness.sqlite3
+```
+
+The model never saw the timeouts. It asked one time and got one answer.
+
+## 16. Retrying is safe
+
+Run it again, then count the drafts for T-103:
+
+```sh
+python harness.py examples/email-ticket.json --live
+sqlite3 -readonly data/harness.sqlite3 "SELECT COUNT(*) FROM drafts WHERE ticket_id = 'T-103';"
+```
+
+The count is `1`. Retrying is safe here for two reasons: a lookup only reads, and the draft
+is saved under its ticket ID, which the harness checks before it writes.
 
 ## Coming back later
 

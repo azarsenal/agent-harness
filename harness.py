@@ -1,4 +1,4 @@
-"""Draft a support reply. With --live, a Claude model writes it. Stopped runs resume, slow lookups retry."""
+"""Draft a support reply. With --live, a Claude model writes it. Every run leaves a trace."""
 
 import argparse
 from contextlib import closing
@@ -13,6 +13,7 @@ import anthropic
 MODEL = "claude-opus-5-5"
 MAX_STEPS = 5
 LOOKUP_TRIES = 3
+RUN = time.strftime("%Y-%m-%d %H:%M:%S")  # names this run in the trace
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS accounts (
@@ -29,6 +30,13 @@ CREATE TABLE IF NOT EXISTS checkpoints (
     ticket_id TEXT PRIMARY KEY,
     messages TEXT NOT NULL,
     status TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS traces (
+    id INTEGER PRIMARY KEY,
+    run TEXT NOT NULL,
+    ticket_id TEXT NOT NULL,
+    event TEXT NOT NULL,
+    detail TEXT NOT NULL
 );
 """
 
@@ -72,9 +80,9 @@ def open_database(database):
     connection.execute("PRAGMA foreign_keys = ON")
     connection.executescript(SCHEMA)
     with connection:
-        connection.execute(
+        connection.executemany(
             "INSERT INTO accounts VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING",
-            ("A-100", "Jordan", "Starter"),
+            [("A-100", "Jordan", "Starter"), ("A-10", "Riley", "Pro")],
         )
     return connection
 
@@ -89,13 +97,39 @@ def has_draft(connection, ticket):
     return existing is not None
 
 
+def trace(connection, ticket, event, detail):
+    # One line per step, so you can read back what a run actually did.
+    with connection:
+        connection.execute(
+            "INSERT INTO traces (run, ticket_id, event, detail) VALUES (?, ?, ?, ?)",
+            (RUN, ticket["ticket_id"], event, detail),
+        )
+
+
+def show_trace(database, ticket):
+    with closing(open_database(database)) as connection:
+        rows = connection.execute(
+            "SELECT run, event, detail FROM traces WHERE ticket_id = ? ORDER BY id",
+            (ticket["ticket_id"],),
+        ).fetchall()
+    if not rows:
+        print(f"No trace for {ticket['ticket_id']} yet.")
+    last_run = None
+    for run, event, detail in rows:
+        if run != last_run:
+            print(f"Run {run}")
+            last_run = run
+        print(f"  {event:<8} {detail}")
+
+
 def lookup_account(connection, account_id):
+    # Forgiving search: any upper or lower case, and the start of an ID is enough.
     account = connection.execute(
-        "SELECT name, plan FROM accounts WHERE id = ?", (account_id,)
+        "SELECT id, name, plan FROM accounts WHERE id LIKE ? || '%'", (account_id.strip(),)
     ).fetchone()
     if account is None:
         raise ValueError("Account not found. Verify the account ID before drafting.")
-    return {"name": account[0], "plan": account[1]}
+    return {"id": account[0], "name": account[1], "plan": account[2]}
 
 
 def fetch_account(connection, account_id, attempt, timeouts):
@@ -120,6 +154,9 @@ def lookup_with_retries(connection, account_id, timeouts=0):
 
 def template_reply(connection, ticket):
     account = lookup_account(connection, ticket["account_id"])
+    trace(connection, ticket, "lookup",
+          f"asked {ticket['account_id']!r}, matched {account['id']!r} "
+          f"({account['name']}, {account['plan']})")
     return (
         f"Hi {account['name']}, thanks for reaching out. "
         f"I found your {account['plan']} account. What can I help you with today?"
@@ -148,12 +185,20 @@ def run_tool(connection, ticket, block, timeouts=0):
     # The harness decides what the model may see: only this ticket's account.
     asked = block.input.get("account_id")
     print(f"Model asked: {block.name}({asked!r})")
+    trace(connection, ticket, "model", f"asked {block.name}({asked!r})")
     if block.name != "lookup_account":
         result, failed = f"Unknown tool: {block.name}", True
     elif asked != ticket["account_id"]:
         result, failed = "You may only look up this ticket's account.", True
     else:
-        result, failed = json.dumps(lookup_with_retries(connection, asked, timeouts)), False
+        account = lookup_with_retries(connection, asked, timeouts)
+        trace(connection, ticket, "lookup",
+              f"asked {asked!r}, matched {account['id']!r} "
+              f"({account['name']}, {account['plan']})")
+        del account["id"]  # the model only gets the name and plan
+        result, failed = json.dumps(account), False
+    if failed:
+        trace(connection, ticket, "guard", result)
     print(f"Harness answered: {result}")
     return {"type": "tool_result", "tool_use_id": block.id,
             "content": result, "is_error": failed}
@@ -170,6 +215,7 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0):
     messages = load_checkpoint(connection, ticket)
     if messages:
         print(f"Resuming {ticket['ticket_id']} from its checkpoint ({len(messages)} messages)")
+        trace(connection, ticket, "resume", f"from the checkpoint ({len(messages)} messages)")
     else:
         messages = [{"role": "user", "content": request}]
     for _ in range(MAX_STEPS):
@@ -202,12 +248,16 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0):
 
 def save_draft(database, ticket, live=False, stop_after_lookup=False, timeouts=0):
     with closing(open_database(database)) as connection:
+        trace(connection, ticket, "ticket",
+              f"{ticket['ticket_id']} from account {ticket['account_id']!r}")
         if has_draft(connection, ticket):
+            trace(connection, ticket, "draft", "already saved, stopped before the model")
             return None
         if live:
             body = model_reply(connection, ticket, stop_after_lookup, timeouts)  # no lock held
         else:
             body = template_reply(connection, ticket)
+        trace(connection, ticket, "reply", f"starts {body[:40]!r}")
         with connection:
             # Check again inside the lock, so a run that finished first wins.
             connection.execute("BEGIN IMMEDIATE")
@@ -221,6 +271,7 @@ def save_draft(database, ticket, live=False, stop_after_lookup=False, timeouts=0
                 "UPDATE checkpoints SET status = 'done' WHERE ticket_id = ?",
                 (ticket["ticket_id"],),
             )
+        trace(connection, ticket, "draft", f"saved for account {ticket['account_id']!r}")
         return body
 
 
@@ -233,9 +284,13 @@ def main():
                         help="Stop on purpose after the first lookup (to practice resuming)")
     parser.add_argument("--timeouts", type=int, default=0, metavar="N",
                         help="Pretend the first N lookup tries time out (to practice retries)")
+    parser.add_argument("--trace", action="store_true",
+                        help="Print this ticket's trace instead of running it")
     args = parser.parse_args()
     try:
         ticket = read_ticket(args.ticket)
+        if args.trace:
+            return show_trace(args.db, ticket)
         body = save_draft(args.db, ticket, live=args.live,
                           stop_after_lookup=args.stop_after_lookup, timeouts=args.timeouts)
     except Stopped as stop:

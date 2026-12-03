@@ -4,8 +4,10 @@ A small support-ticket agent in plain Python. It reads a ticket, looks up the
 account in a SQLite database, and saves a reply draft. Episodes 1 and 2 run it with no
 model. Episode 3 adds `--live`: a Claude model asks the harness for the account, then
 writes the reply. Episode 4 saves a checkpoint after every step, so a stopped run resumes.
-Episode 5 retries a slow account lookup a few times, then gives up cleanly. The video series
-walks through every step.
+Episode 5 retries a slow account lookup a few times, then gives up cleanly.
+Episode 6 records a trace of every run and uses it to find a reply sent to the wrong account.
+**This version has that bug on purpose** (a too-forgiving account lookup); episode 8 fixes it.
+The video series walks through every step.
 
 Each episode has its own branch (`episode-02`, `episode-03`, …) holding exactly the code that
 episode shows. `main` is the latest. Download the branch for the episode you're watching.
@@ -34,16 +36,16 @@ pwd
 ## 3. Get the files (pick one way)
 
 **Way one: GitHub.** Open the branch for your episode (the link in the video description;
-this copy is `episode-05`),
+this copy is `episode-06`),
 click **Code** → **Download ZIP**. Safari usually unzips it in Downloads; otherwise
 double-click the zip in Finder. Then:
 
 ```sh
-cp -R ~/Downloads/agent-harness-episode-05/. ~/Projects/agent-harness/
+cp -R ~/Downloads/agent-harness-episode-06/. ~/Projects/agent-harness/
 ```
 
 **Way two: the zip file from the video description** (`agent-harness-files.zip`, on the
-repository's release for your episode, here Episode 5). Download it, unzip it in
+repository's release for your episode, here Episode 6). Download it, unzip it in
 Downloads the same way, then:
 
 ```sh
@@ -300,6 +302,72 @@ sqlite3 -readonly data/harness.sqlite3 "SELECT COUNT(*) FROM drafts WHERE ticket
 
 The count is `1`. Retrying is safe here for two reasons: a lookup only reads, and the draft
 is saved under its ticket ID, which the harness checks before it writes.
+
+## 17. A reply for the wrong account (episode 6)
+
+The lookup got "forgiving" in this version: it ignores upper and lower case, and the start of
+an ID is enough to find an account. The database now has a second customer, Riley, on
+account `A-10`. A new ticket, `T-104`, comes from Riley:
+
+```sh
+python harness.py examples/upgrade-ticket.json --live
+```
+
+```text
+Model asked: lookup_account('A-10')
+Harness answered: {"name": "Jordan", "plan": "Starter"}
+Reply:
+Hi Jordan,
+
+Thanks for reaching out! I can see your account is on the Starter plan. …
+```
+
+The reply is addressed to Jordan, and it says Starter. Riley is on Pro.
+
+## 18. Read the trace
+
+Every run writes one line per step into the `traces` table. Print this ticket's trace:
+
+```sh
+python harness.py examples/upgrade-ticket.json --trace
+```
+
+```text
+Run 2026-12-03 07:11:31
+  ticket   T-104 from account 'A-10'
+  model    asked lookup_account('A-10')
+  lookup   asked 'A-10', matched 'A-100' (Jordan, Starter)
+  reply    starts 'Hi Jordan,\n\nThanks for reaching out! I c'
+  draft    saved for account 'A-10'
+```
+
+Your date and time will differ. Each run adds its own block, newest last.
+
+Read it top to bottom. The ticket says `A-10`. The model asked for `A-10`, so the model and
+the guard did their jobs. The lookup line is where it goes wrong: it was asked for `A-10` and
+matched `A-100`. Everything after that line is built on the wrong account.
+
+## 19. Find the source
+
+The lookup line points at `lookup_account` in `harness.py`. Its query is
+`WHERE id LIKE ? || '%'`: `A-10%` means "starts with A-10", and `A-100` starts with `A-10`.
+Check it in the database:
+
+```sh
+sqlite3 -readonly data/harness.sqlite3 "SELECT id, name FROM accounts WHERE id LIKE 'A-10%';"
+```
+
+```text
+╭───────┬────────╮
+│  id   │  name  │
+╞═══════╪════════╡
+│ A-100 │ Jordan │
+│ A-10  │ Riley  │
+╰───────┴────────╯
+```
+
+Two accounts match, and the harness took the first one. Episode 7 builds an eval that catches
+this; episode 8 fixes it.
 
 ## Coming back later
 

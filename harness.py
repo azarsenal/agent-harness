@@ -14,6 +14,23 @@ MODEL = "claude-opus-5-5"
 MAX_STEPS = 5
 LOOKUP_TRIES = 3
 RUN = time.strftime("%Y-%m-%d %H:%M:%S")  # names this run in the trace
+# Dollars per million tokens (input, output), from Anthropic's pricing page, December 2026.
+PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-haiku-5-5": (0.10, 0.50)}
+
+
+def cost_usd(model, input_tokens, output_tokens):
+    price_in, price_out = PRICES[model]
+    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+
+# The pretend customers every database starts with. Look-alike IDs on purpose: A-10 / A-100, A-40 / A-400.
+SEED_ACCOUNTS = [
+    ("A-100", "Jordan", "Starter"),
+    ("A-10", "Riley", "Pro"),
+    ("A-200", "Sam", "Starter"),
+    ("A-300", "Morgan", "Enterprise"),
+    ("A-40", "Casey", "Starter"),
+    ("A-400", "Avery", "Pro"),
+]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS accounts (
@@ -82,7 +99,7 @@ def open_database(database):
     with connection:
         connection.executemany(
             "INSERT INTO accounts VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING",
-            [("A-100", "Jordan", "Starter"), ("A-10", "Riley", "Pro")],
+            SEED_ACCOUNTS,
         )
     return connection
 
@@ -228,6 +245,9 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0):
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",  # if the model declines, a fallback model answers
         )
+        trace(connection, ticket, "usage", json.dumps({
+            "model": MODEL, "input_tokens": response.usage.input_tokens,
+            "output_tokens": response.usage.output_tokens}))  # what this call cost
         if response.stop_reason == "refusal":
             raise ValueError("The model declined this ticket.")
         if response.stop_reason != "tool_use":

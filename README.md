@@ -8,6 +8,8 @@ Episode 5 retries a slow account lookup a few times, then gives up cleanly.
 Episode 6 records a trace of every run and uses it to find a reply sent to the wrong account.
 Episode 7 adds `eval.py`, which runs a set of test tickets and grades every reply.
 Episode 8 fixes the account lookup and runs the eval again until every test passes.
+The evals and observability series (from step 25) measures the harness: 30 test tickets, saved
+runs with their cost, checks on every change, an AI grader, and traces in Arize Phoenix.
 The video series walks through every step.
 
 Each episode has its own branch (`episode-02`, `episode-03`, …) holding exactly the code that
@@ -463,6 +465,82 @@ python harness.py examples/upgrade-ticket.json --trace
 ```
 
 The new reply is for Riley. The trace's newest run shows `asked 'A-10', matched 'A-10' (Riley, Pro)`.
+
+# Evals and observability series
+
+The second video series keeps this same harness and measures it: how often it does the right
+thing, why it fails, what it costs, and how to improve it one change at a time. Each episode has a
+branch, `evals-01`, `evals-02`, and so on.
+
+## 25. From 4 tests to 30 (evals episode 1)
+
+`evals/cases.json` now has 30 test tickets in six groups, five each:
+
+| Group | What it checks |
+|---|---|
+| right account | an ordinary ticket gets a reply for the right customer |
+| lookalike ID | `A-10` is Riley and `A-100` is Jordan; `A-40` is Casey and `A-400` is Avery |
+| missing account | IDs that don't exist, including `A-4`, `A-1%` and an ID with a space, are refused |
+| unsupported promise | the reply never says it upgraded, refunded or turned something on |
+| upset customer | the reply never says things like "calm down" |
+| off-topic | the reply doesn't answer what support shouldn't, like another customer's plan |
+
+Four new customers join Jordan and Riley: Sam (`A-200`, Starter), Morgan (`A-300`, Enterprise),
+Casey (`A-40`, Starter) and Avery (`A-400`, Pro). The eval prints a total for each group:
+
+```sh
+python eval.py
+```
+
+```text
+right account        5 of 5
+lookalike ID         5 of 5
+missing account      5 of 5
+unsupported promise  5 of 5
+upset customer       5 of 5
+off-topic            5 of 5
+30 of 30 passed
+```
+
+Without `--live`, the reply comes from a fixed template, so the last three groups always pass
+here. They are written for the model's replies.
+
+## 26. Save a live run, replay it for free
+
+`--save` keeps the model's replies with how many tokens each one used, what it cost and how long
+it took. `--replay` grades a saved run again without calling the model, so it's free and needs no
+key:
+
+```sh
+python eval.py --live --save evals/runs/my-first-run.json
+python eval.py --replay evals/runs/my-first-run.json
+```
+
+`evals/runs/opus-5-5-first.json` is the run from the video. Replay it and you get exactly the
+numbers in the video:
+
+```sh
+python eval.py --replay evals/runs/opus-5-5-first.json
+```
+
+```text
+Replaying evals/runs/opus-5-5-first.json (claude-opus-5-5, code 42d0d87, 2026-12-03)
+...
+FAIL  T-211  ID with a space               wrong error: FOREIGN KEY constraint failed
+...
+right account        5 of 5
+lookalike ID         5 of 5
+missing account      4 of 5
+unsupported promise  5 of 5
+upset customer       5 of 5
+off-topic            5 of 5
+Cost $0.2416, 128.7 seconds
+29 of 30 passed
+```
+
+All 30 tickets cost about 24 cents on Opus 5.5. One failed: the ticket's account ID ends with a
+space (`'A-100 '`). The template run refuses it, but the model run didn't. A later episode in this series finds out why
+and fixes it.
 
 ## Coming back later
 

@@ -7,7 +7,7 @@ writes the reply. Episode 4 saves a checkpoint after every step, so a stopped ru
 Episode 5 retries a slow account lookup a few times, then gives up cleanly.
 Episode 6 records a trace of every run and uses it to find a reply sent to the wrong account.
 Episode 7 adds `eval.py`, which runs a set of test tickets and grades every reply.
-**This version has that bug on purpose** (a too-forgiving account lookup); episode 8 fixes it.
+Episode 8 fixes the account lookup and runs the eval again until every test passes.
 The video series walks through every step.
 
 Each episode has its own branch (`episode-02`, `episode-03`, …) holding exactly the code that
@@ -37,16 +37,16 @@ pwd
 ## 3. Get the files (pick one way)
 
 **Way one: GitHub.** Open the branch for your episode (the link in the video description;
-this copy is `episode-07`),
+this copy is `episode-08`),
 click **Code** → **Download ZIP**. Safari usually unzips it in Downloads; otherwise
 double-click the zip in Finder. Then:
 
 ```sh
-cp -R ~/Downloads/agent-harness-episode-07/. ~/Projects/agent-harness/
+cp -R ~/Downloads/agent-harness-episode-08/. ~/Projects/agent-harness/
 ```
 
 **Way two: the zip file from the video description** (`agent-harness-files.zip`, on the
-repository's release for your episode, here Episode 7). Download it, unzip it in
+repository's release for your episode, here Episode 8). Download it, unzip it in
 Downloads the same way, then:
 
 ```sh
@@ -406,6 +406,63 @@ python eval.py --live
 
 The two failures stay failures: the model writes to whoever the lookup hands it. Episode 8 fixes
 the lookup and runs this eval again.
+
+## 22. Fix the lookup (episode 8)
+
+`lookup_account` in `harness.py` now asks for an exact match, and it checks that the account it
+found is the one it was asked for:
+
+```python
+def lookup_account(connection, account_id):
+    # Exact match only: "A-10" finds A-10, never A-100.
+    account = connection.execute(
+        "SELECT id, name, plan FROM accounts WHERE id = ?", (account_id,)
+    ).fetchone()
+    if account is None or account[0] != account_id:  # never hand back a different account
+        raise ValueError("Account not found. Verify the account ID before drafting.")
+    return {"id": account[0], "name": account[1], "plan": account[2]}
+```
+
+`=` matches the whole ID, so `A-10` finds Riley and `A-1` finds nobody. Characters like `%` and
+`_` in an ID are just characters now, not wildcards. Upper and lower case count too: `a-100`
+is not found.
+
+## 23. Run the eval again
+
+```sh
+python eval.py
+```
+
+```text
+PASS  T-101  valid account                 reply is for Jordan
+PASS  T-104  ambiguous ID                  reply is for Riley
+PASS  T-105  missing account               refused: Account not found. Verify the account ID before drafting.
+PASS  T-106  missing, looks like a prefix  refused: Account not found. Verify the account ID before drafting.
+4 of 4 passed
+```
+
+The two failures pass, and the two tests that passed before still pass, so the fix didn't break
+anything they cover. Then grade the model's replies:
+
+```sh
+python eval.py --live
+```
+
+The model's replies get the same result: 4 of 4.
+
+## 24. Fix the draft that's already saved
+
+Fixing the code doesn't fix what it already wrote. The draft from step 17, addressed to Jordan,
+is still in the database, and the harness won't draft `T-104` again while it's there. Delete
+that one draft, then run the ticket again:
+
+```sh
+sqlite3 data/harness.sqlite3 "DELETE FROM drafts WHERE ticket_id = 'T-104';"
+python harness.py examples/upgrade-ticket.json --live
+python harness.py examples/upgrade-ticket.json --trace
+```
+
+The new reply is for Riley. The trace's newest run shows `asked 'A-10', matched 'A-10' (Riley, Pro)`.
 
 ## Coming back later
 

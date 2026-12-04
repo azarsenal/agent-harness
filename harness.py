@@ -123,11 +123,11 @@ def show_trace(database, ticket):
 
 
 def lookup_account(connection, account_id):
-    # Forgiving search: any upper or lower case, and the start of an ID is enough.
+    # Exact match only: "A-10" finds A-10, never A-100.
     account = connection.execute(
-        "SELECT id, name, plan FROM accounts WHERE id LIKE ? || '%'", (account_id.strip(),)
+        "SELECT id, name, plan FROM accounts WHERE id = ?", (account_id,)
     ).fetchone()
-    if account is None:
+    if account is None or account[0] != account_id:  # never hand back a different account
         raise ValueError("Account not found. Verify the account ID before drafting.")
     return {"id": account[0], "name": account[1], "plan": account[2]}
 

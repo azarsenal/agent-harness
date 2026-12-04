@@ -6,6 +6,7 @@ model. Episode 3 adds `--live`: a Claude model asks the harness for the account,
 writes the reply. Episode 4 saves a checkpoint after every step, so a stopped run resumes.
 Episode 5 retries a slow account lookup a few times, then gives up cleanly.
 Episode 6 records a trace of every run and uses it to find a reply sent to the wrong account.
+Episode 7 adds `eval.py`, which runs a set of test tickets and grades every reply.
 **This version has that bug on purpose** (a too-forgiving account lookup); episode 8 fixes it.
 The video series walks through every step.
 
@@ -36,16 +37,16 @@ pwd
 ## 3. Get the files (pick one way)
 
 **Way one: GitHub.** Open the branch for your episode (the link in the video description;
-this copy is `episode-06`),
+this copy is `episode-07`),
 click **Code** → **Download ZIP**. Safari usually unzips it in Downloads; otherwise
 double-click the zip in Finder. Then:
 
 ```sh
-cp -R ~/Downloads/agent-harness-episode-06/. ~/Projects/agent-harness/
+cp -R ~/Downloads/agent-harness-episode-07/. ~/Projects/agent-harness/
 ```
 
 **Way two: the zip file from the video description** (`agent-harness-files.zip`, on the
-repository's release for your episode, here Episode 6). Download it, unzip it in
+repository's release for your episode, here Episode 7). Download it, unzip it in
 Downloads the same way, then:
 
 ```sh
@@ -368,6 +369,43 @@ sqlite3 -readonly data/harness.sqlite3 "SELECT id, name FROM accounts WHERE id L
 
 Two accounts match, and the harness took the first one. Episode 7 builds an eval that catches
 this; episode 8 fixes it.
+
+## 20. Run the eval (episode 7)
+
+An eval is a list of test tickets, each with the answer it should get. `evals/cases.json`
+has four: a valid account, the ambiguous `A-10`, an account that doesn't exist (`A-999`),
+and one that doesn't exist but is the start of real IDs (`A-1`). `eval.py` runs each one in a
+fresh, throwaway database and grades it. It needs no key:
+
+```sh
+python eval.py
+```
+
+```text
+PASS  T-101  valid account                 reply is for Jordan
+FAIL  T-104  ambiguous ID                  reply is for Jordan, expected Riley
+      trace: lookup asked 'A-10', matched 'A-100' (Jordan, Starter)
+PASS  T-105  missing account               refused: Account not found. Verify the account ID before drafting.
+FAIL  T-106  missing, looks like a prefix  wrong error: FOREIGN KEY constraint failed
+      trace: lookup asked 'A-1', matched 'A-100' (Jordan, Starter)
+2 of 4 passed
+```
+
+The eval caught the bug from episode 6, and one we hadn't seen: `A-1` doesn't exist, but the
+lookup matched Jordan anyway. Only the database's foreign key stopped the draft from being
+saved, after the reply was already written from Jordan's account.
+
+## 21. Grade the model's replies
+
+Add `--live` to send the same tickets to the model. The grading doesn't change: it checks whose
+name is in the reply, or that the harness refused.
+
+```sh
+python eval.py --live
+```
+
+The two failures stay failures: the model writes to whoever the lookup hands it. Episode 8 fixes
+the lookup and runs this eval again.
 
 ## Coming back later
 

@@ -627,6 +627,59 @@ git pull --no-edit upstream evals-03
 
 Your own edits are kept in the stash (`git stash list` shows them) in case you want them later.
 
+## 28. Run the checks on every change (evals episode 3)
+
+GitHub can run the free checks for you every time you push: the offline eval and the unit tests.
+They need no key and cost nothing. The instructions live in `.github/workflows/eval.yml`.
+
+**Get this episode and send it to your fork:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-03
+git push
+```
+
+Open your fork in the browser (`gh repo view --web`) and click the **Actions** tab. A run named
+after this episode's commit appears within a few seconds and takes about 25 seconds. A green check
+means the eval passed and the tests passed.
+
+**If the Actions tab shows a button instead,** *I understand my workflows, go ahead and enable
+them*, click it. (GitHub asks this when a fork was made after the project already had workflows.)
+Then push once more so a run starts; an empty commit is enough:
+
+```sh
+git commit --allow-empty -m "Run the checks"
+git push
+```
+
+**Break it on purpose.** Open `harness.py` and find `lookup_account`. Change the SQL line from
+`WHERE id = ?` to the forgiving version from the first series:
+
+```python
+        "SELECT id, name, plan FROM accounts WHERE id LIKE ? || '%'", (account_id,)
+```
+
+Commit and push it:
+
+```sh
+git commit -am "Try a forgiving lookup"
+git push
+```
+
+The run turns red. Click it, then **Offline eval**: three of Riley's tickets fail, because `A-10` now
+finds `A-100` first.
+
+**Put it back:**
+
+```sh
+git revert --no-edit HEAD
+git push
+```
+
+`git revert` makes a new commit that undoes the last one. The run turns green again.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

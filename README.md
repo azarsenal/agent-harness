@@ -542,6 +542,91 @@ All 30 tickets cost about 24 cents on Opus 5.5. One failed: the ticket's account
 space (`'A-100 '`). The template run refuses it, but the model run didn't. A later episode in this series finds out why
 and fixes it.
 
+## 27. Git and GitHub (evals episode 2)
+
+Until now you copied each episode's files from a zip. From here on, your folder is a git repository
+connected to your own copy of this project on GitHub (a *fork*), and each episode arrives with one
+command. You need a free GitHub account: sign up at https://github.com if you don't have one.
+
+**Install git.** Type this and press Return. A window asks to install the command line developer
+tools: click **Install** and wait for it to finish.
+
+```sh
+xcode-select --install
+git --version
+```
+
+`git --version` prints something like `git version 2.50.1`. If `xcode-select` says the tools are
+already installed, you're done with this part.
+
+**Install the GitHub command line tool, `gh`.** Download `gh_…_macOS_universal.pkg` from
+https://github.com/cli/cli/releases/latest, double-click it and follow the installer. (If you use
+Homebrew, `brew install gh` does the same.) Then sign in:
+
+```sh
+gh auth login
+```
+
+Answer: **GitHub.com**, **HTTPS**, **Yes** (authenticate git with your GitHub credentials), and
+**Login with a web browser**. It shows a one-time code; press Return, paste the code in the browser
+page and approve.
+
+**Tell git your name, and keep your email private.** GitHub gives every account a private
+"no-reply" email address. This uses it, so your real email never appears in your commits:
+
+```sh
+git config --global user.name "Your Name"
+git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+```
+
+**Fork the project and connect your folder.** `gh repo fork` makes your own copy on GitHub. The
+other commands turn the folder you already have into a git repository, without touching `.venv` or
+your database in `data/` (git ignores both).
+
+First make sure you're in the right folder. `pwd` must print a path ending in
+`/Projects/agent-harness`. If it doesn't, stop: `git init` turns whatever folder you're in into a
+repository.
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+```
+
+Then:
+
+```sh
+gh repo fork azarsenal/agent-harness --clone=false
+git init -b main
+git remote add origin "https://github.com/$(gh api user --jq .login)/agent-harness.git"
+git remote add upstream https://github.com/azarsenal/agent-harness.git
+git fetch upstream
+git reset --hard upstream/evals-02
+git push -u origin main
+```
+
+`origin` is your fork, the copy you can change. `upstream` is this project, where new episodes
+appear. `git reset --hard` makes your files exactly match episode 2. Any change you made to a lesson
+file is replaced; files of your own, like notes, are kept. Check that everything still works:
+
+```sh
+python eval.py
+```
+
+**Every new episode from now on** is one command (here for episode 3):
+
+```sh
+git pull --no-edit upstream evals-03
+```
+
+If git says your changes would be overwritten, put them aside first, then pull again:
+
+```sh
+git stash
+git pull --no-edit upstream evals-03
+```
+
+Your own edits are kept in the stash (`git stash list` shows them) in case you want them later.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

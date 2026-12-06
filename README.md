@@ -680,6 +680,86 @@ git push
 
 `git revert` makes a new commit that undoes the last one. The run turns green again.
 
+## 29. Keep score over time (evals episode 4)
+
+Every eval run now saves its score in `data/evals.sqlite3`: how many cases passed, the tokens, the
+cost and the seconds, plus each case's result. `report.py` compares a run with the one before it and
+lists the cases whose result changed.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-04
+git push
+source .venv/bin/activate
+```
+
+**Run the free eval, then replay the saved Opus 5.5 run** (both free, no key):
+
+```sh
+python eval.py | tail -2
+python eval.py --replay evals/runs/opus-5-5-first.json | tail -2
+```
+
+```
+30 of 30 passed
+Saved as run 1 in data/evals.sqlite3
+29 of 30 passed
+Saved as run 2 in data/evals.sqlite3
+```
+
+`| tail -2` shows only the last two lines. Leave it off to see every case.
+
+**Compare the two runs:**
+
+```sh
+python report.py
+```
+
+```
+Run 1  offline          none             30 of 30 passed (100%)  $0.0000     0.0 s
+Run 2  opus-5-5-first   claude-opus-5-5  29 of 30 passed (97%)   $0.2416   128.7 s
+
+1 case changed:
+T-211  PASS → FAIL  wrong error: FOREIGN KEY constraint failed
+```
+
+T-211's account ID ends with a space (`A-100 `). Offline, the lookup finds no such account and
+refuses, which is what the case expects. In the real run the model still wrote a reply, and only the
+database stopped it from being saved for an account that doesn't exist. Later in this series we find
+out why, and fix it.
+
+**Is that bad luck?** The model never writes exactly the same thing twice, so all 30 tickets were run
+for real a second time. That run ships too. Replay it and compare it with the first:
+
+```sh
+python eval.py --replay evals/runs/opus-5-5-second.json | tail -2
+python report.py
+```
+
+```
+Run 2  opus-5-5-first   claude-opus-5-5  29 of 30 passed (97%)   $0.2416   128.7 s
+Run 3  opus-5-5-second  claude-opus-5-5  29 of 30 passed (97%)   $0.2345   125.1 s
+
+0 cases changed
+```
+
+Same score, same failing case, about the same cost and time. T-211 fails every time, so it's a real
+problem in the code, not bad luck.
+
+With your key set (the `read -s` line from step 8), `python eval.py --live` makes your own run of all 30
+tickets (about $0.25, about 2 minutes), and `python report.py` compares it with the run before.
+
+`python report.py --runs 1 3` compares any two runs by number. To see every run so far:
+
+```sh
+sqlite3 -readonly data/evals.sqlite3 "SELECT id, name, passed, total, round(cost_usd, 4) FROM eval_runs;"
+```
+
+The unit tests save their runs in a temporary file, so they never add to your history.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

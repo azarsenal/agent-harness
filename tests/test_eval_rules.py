@@ -49,7 +49,8 @@ class WholeEval(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "cases.json"
             path.write_text(json.dumps(cases))
-            return subprocess.run([sys.executable, "eval.py", "--cases", str(path)],
+            return subprocess.run([sys.executable, "eval.py", "--cases", str(path),
+                                   "--history", str(Path(folder) / "evals.sqlite3")],
                                   capture_output=True, text=True)
 
     def test_existing_four_cases_unchanged(self):
@@ -58,7 +59,9 @@ class WholeEval(unittest.TestCase):
         self.assertIn("4 of 4 passed", result.stdout)
 
     def test_shipped_cases_pass_offline_with_group_totals(self):
-        result = subprocess.run([sys.executable, "eval.py"], capture_output=True, text=True)
+        with tempfile.TemporaryDirectory() as folder:
+            result = subprocess.run([sys.executable, "eval.py", "--history", str(Path(folder) / "h.sqlite3")],
+                                    capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         cases = json.loads(Path("evals/cases.json").read_text())
         self.assertGreaterEqual(len(cases), 28)

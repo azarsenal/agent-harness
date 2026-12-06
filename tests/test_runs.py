@@ -22,7 +22,9 @@ def run_eval(*args, fake=None):
     out = io.StringIO()
     with mock.patch("sys.argv", ["eval.py", *args]), contextlib.redirect_stdout(out), \
          mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
-         mock.patch("harness.anthropic.Anthropic", lambda *a, **k: fake or FakeClient()):
+         mock.patch("harness.anthropic.Anthropic", lambda *a, **k: fake or FakeClient()), \
+         tempfile.TemporaryDirectory() as folder, \
+         mock.patch("history.DEFAULT", Path(folder) / "evals.sqlite3"):
         try:
             ev.main()
         except SystemExit as stop:

@@ -11,6 +11,7 @@ import tempfile
 import time
 
 import harness
+import history
 
 
 def run_case(case, folder, live):
@@ -88,6 +89,8 @@ def main():
                         help="With --live: save the replies, tokens and cost to FILE")
     parser.add_argument("--replay", type=Path, metavar="FILE",
                         help="Grade the replies saved in FILE again (free, no key needed)")
+    parser.add_argument("--history", type=Path, default=history.DEFAULT, metavar="FILE",
+                        help="Add this run to the run history in FILE")
     args = parser.parse_args()
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
     names = [name for _, name, _ in harness.SEED_ACCOUNTS]
@@ -109,7 +112,7 @@ def main():
                 result = run_case(case, Path(folder), args.live)
             ok, what = grade(case["expect"], result["body"], result["error"], names)
             passed += ok
-            done.append(result)
+            done.append({**result, "group": case.get("group", "other"), "passed": ok, "what": what})
             group = groups.setdefault(case.get("group", "other"), [0, 0])
             group[0] += ok
             group[1] += 1
@@ -133,6 +136,14 @@ def main():
                                          "output_tokens", "cost_usd", "seconds")} for r in done],
         }, indent=2) + "\n", encoding="utf-8")
         print(f"Saved this run to {args.save}")
+    if args.replay:
+        name, model, source = saved["name"], saved["model"], f"replay:{args.replay}"
+    elif args.live:
+        name, model, source = (args.save.stem if args.save else "live"), harness.MODEL, "live"
+    else:
+        name, model, source = "offline", "none", "offline"
+    run = history.record_run(args.history, name, model, source, done)
+    print(f"Saved as run {run} in {args.history}")
     raise SystemExit(0 if passed == len(cases) else 1)
 
 

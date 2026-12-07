@@ -10,12 +10,14 @@ import time
 
 import anthropic
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-haiku-5-5"  # evals episode 8: as good as Opus 5.5 on our tickets, about 1/38 of the cost
 MAX_STEPS = 5
 LOOKUP_TRIES = 3
 RUN = time.strftime("%Y-%m-%d %H:%M:%S")  # names this run in the trace
 # Dollars per million tokens (input, output), from Anthropic's pricing page, December 2026.
 PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-haiku-5-5": (0.10, 0.50)}
+# Models with a server-side fallback: if the model declines, a fallback model answers. Haiku 5.5 has none.
+FALLBACK_MODELS = {"claude-opus-5-5"}
 
 
 def cost_usd(model, input_tokens, output_tokens):
@@ -221,7 +223,7 @@ def run_tool(connection, ticket, block, timeouts=0):
             "content": result, "is_error": failed}
 
 
-def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0):
+def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0, model=MODEL):
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise ValueError("Set ANTHROPIC_API_KEY first. The README shows how.")
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
@@ -235,18 +237,20 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0):
         trace(connection, ticket, "resume", f"from the checkpoint ({len(messages)} messages)")
     else:
         messages = [{"role": "user", "content": request}]
+    fallback = {}  # if the model declines, a fallback model answers (only where there is one)
+    if model in FALLBACK_MODELS:
+        fallback = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
     for _ in range(MAX_STEPS):
         response = client.beta.messages.create(
-            model=MODEL,
+            model=model,
             max_tokens=16000,
             system=SYSTEM,
             tools=[LOOKUP_TOOL],
             messages=messages,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",  # if the model declines, a fallback model answers
+            **fallback,
         )
         trace(connection, ticket, "usage", json.dumps({
-            "model": MODEL, "input_tokens": response.usage.input_tokens,
+            "model": model, "input_tokens": response.usage.input_tokens,
             "output_tokens": response.usage.output_tokens}))  # what this call cost
         if response.stop_reason == "refusal":
             raise ValueError("The model declined this ticket.")
@@ -266,7 +270,7 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0):
     raise ValueError(f"The model took more than {MAX_STEPS} steps.")
 
 
-def save_draft(database, ticket, live=False, stop_after_lookup=False, timeouts=0):
+def save_draft(database, ticket, live=False, stop_after_lookup=False, timeouts=0, model=MODEL):
     with closing(open_database(database)) as connection:
         trace(connection, ticket, "ticket",
               f"{ticket['ticket_id']} from account {ticket['account_id']!r}")
@@ -274,7 +278,7 @@ def save_draft(database, ticket, live=False, stop_after_lookup=False, timeouts=0
             trace(connection, ticket, "draft", "already saved, stopped before the model")
             return None
         if live:
-            body = model_reply(connection, ticket, stop_after_lookup, timeouts)  # no lock held
+            body = model_reply(connection, ticket, stop_after_lookup, timeouts, model)  # no lock held
         else:
             body = template_reply(connection, ticket)
         trace(connection, ticket, "reply", f"starts {body[:40]!r}")
@@ -300,6 +304,7 @@ def main():
     parser.add_argument("ticket", type=Path, help="Path to a JSON ticket")
     parser.add_argument("--db", type=Path, default=Path("data/harness.sqlite3"))
     parser.add_argument("--live", action="store_true", help="Ask a Claude model")
+    parser.add_argument("--model", choices=sorted(PRICES), default=MODEL, help="Which model, with --live")
     parser.add_argument("--stop-after-lookup", action="store_true",
                         help="Stop on purpose after the first lookup (to practice resuming)")
     parser.add_argument("--timeouts", type=int, default=0, metavar="N",
@@ -312,7 +317,7 @@ def main():
         if args.trace:
             return show_trace(args.db, ticket)
         body = save_draft(args.db, ticket, live=args.live,
-                          stop_after_lookup=args.stop_after_lookup, timeouts=args.timeouts)
+                          stop_after_lookup=args.stop_after_lookup, timeouts=args.timeouts, model=args.model)
     except Stopped as stop:
         parser.exit(0, f"{stop}\n")
     except KeyboardInterrupt:

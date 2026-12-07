@@ -43,7 +43,7 @@ class Usage(unittest.TestCase):
             with closing(harness.open_database(database)) as connection:
                 rows = [json.loads(r[0]) for r in connection.execute(
                     "SELECT detail FROM traces WHERE event = 'usage' ORDER BY id")]
-        self.assertEqual(rows, [{"model": "claude-opus-5-5", "input_tokens": 100, "output_tokens": 20}] * 2)
+        self.assertEqual(rows, [{"model": harness.MODEL, "input_tokens": 100, "output_tokens": 20}] * 2)
 
     def test_cost_usd(self):
         self.assertEqual(harness.cost_usd("claude-opus-5-5", 1_000_000, 0), 4.0)
@@ -71,7 +71,7 @@ class SaveAndReplay(unittest.TestCase):
         self.assertEqual(verdicts(replay), verdicts(live))
         self.assertEqual(code_replay, code_live)
         run = json.loads(Path(saved).read_text())
-        self.assertEqual(run["model"], "claude-opus-5-5")
+        self.assertEqual(run["model"], harness.MODEL)
         self.assertEqual(len(run["cases"]), 6)
         first = run["cases"][0]
         self.assertEqual(sorted(first), ["body", "cost_usd", "error", "input_tokens",

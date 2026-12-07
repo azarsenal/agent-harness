@@ -123,6 +123,23 @@ class GradeRun(unittest.TestCase):
         self.assertTrue(all(c["messages"][0]["content"].startswith("RUBRIC V2") for c in client.calls))
         self.assertEqual(json.loads(saved.read_text())["rubric"], str(other))
 
+    def test_grade_a_whole_run(self):
+        run = self.dir / "opus-run.json"
+        run.write_text(json.dumps({"name": "opus-run", "model": "claude-opus-5-5", "cases": [
+            {"ticket_id": "T-104", "body": "Hi Riley, you're on Pro.", "error": None},
+            {"ticket_id": "T-999", "body": None, "error": "No account 'A-9'."}]}))
+        saved = self.dir / "run-grades.json"
+        client = FakeGrader(text("pass", "Right customer."))
+        live = self.run_grade("--live", "--run", str(run), "--save", str(saved), client=client)
+        self.assertEqual(len(client.calls), 1)  # only the ticket that got a reply is graded
+        self.assertIn("Hi Riley, you're on Pro.", client.calls[0]["messages"][0]["content"])
+        self.assertIn('PASS      T-104  "Right customer."', live)
+        self.assertIn("Grader passes 1 of 1 replies in opus-run (claude-opus-5-5); 1 ticket had no reply; "
+                      "grader errors: 0", live)
+        self.assertEqual(json.loads(saved.read_text())["run"], str(run))
+        replay = self.run_grade("--replay", str(saved), key=None)
+        self.assertEqual(live.replace(f"Saved the grades to {saved}\n", ""), replay)
+
     def test_live_without_key_says_how(self):
         with self.assertRaises(SystemExit) as stop:
             self.run_grade("--live", key=None)

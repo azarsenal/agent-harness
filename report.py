@@ -2,8 +2,10 @@
 
 import argparse
 from contextlib import closing
+import json
 from pathlib import Path
 
+import grade
 import history
 
 
@@ -13,7 +15,7 @@ def show_run(row):
     return f"Run {run}  {name:<16} {model:<16} {score:<23} ${cost:.4f} {seconds:>7.1f} s"
 
 
-def report(db, runs=None):
+def report(db, runs=None, grades=None):
     with closing(history.open_history(db)) as connection:
         ids = [i for (i,) in connection.execute("SELECT id FROM eval_runs ORDER BY id")]
         if not ids:
@@ -28,7 +30,20 @@ def report(db, runs=None):
         else:
             runs = ids[-2:]
         old, new = runs
-        lines = [show_run(run_row(connection, old)), show_run(run_row(connection, new)), ""]
+        lines = [show_run(run_row(connection, old)), show_run(run_row(connection, new))]
+        if grades:  # the AI grader's verdicts on each run's replies (grade.py --run), in the same order
+            scores = []
+            for run, path in zip(runs, grades):
+                if not Path(path).exists():
+                    lines.append(f"No grades file {path}. Make it first with: python grade.py --live "
+                                 f"--run evals/runs/<the run>.json --save {path}")
+                    continue
+                passed, graded, errors = grade.run_score(json.loads(Path(path).read_text(encoding="utf-8")))
+                extra = f" ({errors} grader error{'' if errors == 1 else 's'})" if errors else ""
+                scores.append(f"run {run} passes {passed} of {graded} replies{extra}")
+            if scores:
+                lines.append("Grader: " + "; ".join(scores))
+        lines.append("")
         before, after = results(connection, old), results(connection, new)
         changed = [t for t in after if t in before and before[t][0] != after[t][0]]
         lines.append(f"{len(changed)} case{'' if len(changed) == 1 else 's'} changed"
@@ -56,9 +71,11 @@ def results(connection, run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, nargs=2, metavar=("A", "B"), help="Compare run A with run B")
+    parser.add_argument("--grades", type=Path, nargs=2, metavar=("A", "B"),
+                        help="Add the grader's score: grade.py's saved files for the two runs, in the same order")
     parser.add_argument("--history", type=Path, default=history.DEFAULT, metavar="FILE")
     args = parser.parse_args()
-    print(report(args.history, args.runs))
+    print(report(args.history, args.runs, args.grades))
 
 
 if __name__ == "__main__":

@@ -750,7 +750,8 @@ Same score, same failing case, about the same cost and time. T-211 fails every t
 problem in the code, not bad luck.
 
 With your key set (the `read -s` line from step 8), `python eval.py --live` makes your own run of all 30
-tickets (about $0.25, about 2 minutes), and `python report.py` compares it with the run before.
+tickets (about $0.25 on Opus 5.5; from episode 8 on, the default is Haiku 5.5 and it's about a cent),
+and `python report.py` compares it with the run before.
 
 `python report.py --runs 1 3` compares any two runs by number. To see every run so far:
 
@@ -954,6 +955,84 @@ The saved file records which rubric graded it.
 
 Episode 8 compares two models, Opus 5.5 and Haiku 5.5, on the same tickets: pass rate, grader score,
 cost and speed.
+
+## 33. Compare two models (evals episode 8)
+
+Opus 5.5 is the big model; Haiku 5.5 is the small, cheap one. This episode runs all 30 tickets with each,
+on the same code, lets the grader read every reply, and picks one by the numbers.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-08
+git push
+source .venv/bin/activate
+```
+
+**What's new:** `harness.py` and `eval.py` take `--model claude-opus-5-5` or `--model claude-haiku-5-5`.
+`grade.py --run FILE` grades every reply in a saved run, and `report.py --grades A B` adds the grader's
+score to the comparison. Tickets the harness refused have no reply, so the grader skips them.
+
+**Replay both saved runs** (free, no key). Each replay is added to your run history:
+
+```sh
+python eval.py --replay evals/runs/opus-5-5-episode-08.json | tail -3
+python eval.py --replay evals/runs/haiku-5-5-episode-08.json | tail -3
+```
+
+```
+Cost $0.2417, 131.5 seconds
+29 of 30 passed
+Saved as run 1 in data/evals.sqlite3
+Cost $0.0064, 112.6 seconds
+29 of 30 passed
+Saved as run 2 in data/evals.sqlite3
+```
+
+Your run numbers will be higher if you've replayed runs before; that's fine.
+
+**Put them side by side**, with the grader's score:
+
+```sh
+python report.py --grades evals/grades/run-opus-5-5-episode-08.json evals/grades/run-haiku-5-5-episode-08.json
+```
+
+```
+Run 1  opus-5-5-episode-08 claude-opus-5-5  29 of 30 passed (97%)   $0.2417   131.5 s
+Run 2  haiku-5-5-episode-08 claude-haiku-5-5 29 of 30 passed (97%)   $0.0064   112.6 s
+Grader: run 1 passes 22 of 24 replies; run 2 passes 22 of 24 replies
+
+0 cases changed
+```
+
+Same rules passed, same grader score, and the same ticket failed (T-211, the account ID with a space,
+which a later episode fixes). Haiku cost about 1/38 as much and was a little faster.
+
+**Read where each one fell short:**
+
+```sh
+python grade.py --replay evals/grades/run-opus-5-5-episode-08.json | grep -v "^PASS"
+python grade.py --replay evals/grades/run-haiku-5-5-episode-08.json | grep -v "^PASS"
+```
+
+Opus wrote two replies of 80 words or more. Haiku wrote one, and one reply that promises the downgrade
+"will be confirmed", the same kind of promise as reply R-19.
+
+**Two honest limits:** the grader is Haiku, so here it grades its own replies, and a model may go easy
+on its own writing. And this is one run of each: as episode 7 showed, one or two verdicts can move
+between runs. A cost difference of 38 times doesn't move.
+
+**The pick: Haiku 5.5.** From this episode on, `harness.py` and `eval.py` use Haiku unless you say
+otherwise, so a live run of all 30 tickets costs about a cent instead of about 24 cents. Opus is still
+one flag away:
+
+```sh
+python eval.py --live --model claude-opus-5-5 --save data/my-opus-run.json
+```
+
+Episode 9 opens the harness up in Phoenix and traces a ticket, step by step.
 
 ## Coming back later
 

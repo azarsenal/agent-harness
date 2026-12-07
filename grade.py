@@ -1,5 +1,6 @@
 """An AI grader: Claude Haiku judges each saved reply by evals/rubric.md, and we count how often it agrees
-with your labels. --live calls the model (costs about a cent); --replay reads a saved run (free)."""
+with your labels. --live calls the model (costs about a cent); --replay reads a saved run (free).
+--run FILE grades every reply in a saved eval run instead, to compare models."""
 
 import argparse
 import json
@@ -83,12 +84,32 @@ def report(run, labels):
           f"grader errors: {errors}; cost ${cost:.4f}")
 
 
+def run_score(run):
+    # (replies that pass, replies graded, grader errors) for a graded eval run
+    verdicts = [g["verdict"] for g in run["grades"].values()]
+    return verdicts.count("pass"), verdicts.count("pass") + verdicts.count("fail"), verdicts.count("error")
+
+
+def report_run(run):
+    # A whole eval run, graded: there are no labels to agree with, so this counts the grader's verdicts.
+    grades = run["grades"]
+    cost = sum(harness.cost_usd(run["model"], g["input_tokens"], g["output_tokens"]) for g in grades.values())
+    for ticket_id, g in grades.items():
+        print(f"{g['verdict'].upper():<8}  {ticket_id}  \"{g['reason']}\"")
+    passed, graded, errors = run_score(run)
+    none = run["no_reply"]
+    print(f"Grader passes {passed} of {graded} replies in {run['run_name']} ({run['run_model']}); "
+          f"{none} ticket{'' if none == 1 else 's'} had no reply; grader errors: {errors}; cost ${cost:.4f}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     how = parser.add_mutually_exclusive_group(required=True)
     how.add_argument("--live", action="store_true", help="Ask the model to grade every reply (costs money)")
     how.add_argument("--replay", type=Path, metavar="FILE", help="Show a saved grading run again (free)")
     parser.add_argument("--save", type=Path, metavar="FILE", help="With --live: save the grades here")
+    parser.add_argument("--run", type=Path, metavar="FILE",
+                        help="With --live: grade every reply in this saved eval run (evals/runs/...)")
     parser.add_argument("--labels", type=Path, default=Path("evals/labels.json"), metavar="FILE",
                         help="Compare the grader with these labels (yours, from label.py, if you like)")
     parser.add_argument("--replies", type=Path, default=Path("evals/replies.json"))
@@ -96,15 +117,25 @@ def main(argv=None):
     parser.add_argument("--rubric", type=Path, default=Path("evals/rubric.md"))
     args = parser.parse_args(argv)
     labels = json.loads(args.labels.read_text(encoding="utf-8"))
+    tickets = {c["ticket"]["ticket_id"]: c["ticket"] for c in json.loads(args.cases.read_text(encoding="utf-8"))}
     if args.replay:
         run = json.loads(args.replay.read_text(encoding="utf-8"))
+    elif args.run:
+        saved = json.loads(args.run.read_text(encoding="utf-8"))
+        # each ticket's reply is graded; a ticket the harness refused has no reply to grade
+        replies = [{"reply_id": c["ticket_id"], "ticket_id": c["ticket_id"], "body": c["body"]}
+                   for c in saved["cases"] if c["body"]]
+        run = {"rubric": str(args.rubric), "run": str(args.run), "run_name": saved["name"],
+               "run_model": saved["model"], "no_reply": len(saved["cases"]) - len(replies),
+               **grade_all(replies, tickets, args.rubric.read_text(encoding="utf-8"))}
     else:
         replies = [r for r in json.loads(args.replies.read_text(encoding="utf-8")) if r["reply_id"] in labels]
-        tickets = {c["ticket"]["ticket_id"]: c["ticket"]
-                   for c in json.loads(args.cases.read_text(encoding="utf-8"))}
         # the saved file says which rubric graded it, so two rubrics' runs can be told apart later
         run = {"rubric": str(args.rubric), **grade_all(replies, tickets, args.rubric.read_text(encoding="utf-8"))}
-    report(run, labels)
+    if "run" in run:  # graded an eval run (--run)
+        report_run(run)
+    else:
+        report(run, labels)
     if args.save:
         args.save.parent.mkdir(parents=True, exist_ok=True)
         args.save.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")

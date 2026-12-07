@@ -14,13 +14,13 @@ import harness
 import history
 
 
-def run_case(case, folder, live):
+def run_case(case, folder, live, model=harness.MODEL):
     # Each case gets a fresh database, so one case can't change another.
     database = folder / f"{case['ticket']['ticket_id']}.sqlite3"
     started = time.perf_counter()
     try:
         with redirect_stdout(io.StringIO()):  # keep the harness's own lines out of the report
-            body = harness.save_draft(database, case["ticket"], live=live)
+            body = harness.save_draft(database, case["ticket"], live=live, model=model)
         error = None
     except (ValueError, sqlite3.Error) as problem:  # a refusal, or the database saying no
         body, error = None, str(problem)
@@ -85,6 +85,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path, default=Path("evals/cases.json"))
     parser.add_argument("--live", action="store_true", help="Grade the model's replies")
+    parser.add_argument("--model", choices=sorted(harness.PRICES), default=harness.MODEL,
+                        help="Which model writes the replies, with --live")
     parser.add_argument("--save", type=Path, metavar="FILE",
                         help="With --live: save the replies, tokens and cost to FILE")
     parser.add_argument("--replay", type=Path, metavar="FILE",
@@ -109,7 +111,7 @@ def main():
             if args.replay:
                 result = results[case["ticket"]["ticket_id"]]
             else:
-                result = run_case(case, Path(folder), args.live)
+                result = run_case(case, Path(folder), args.live, args.model)
             ok, what = grade(case["expect"], result["body"], result["error"], names)
             passed += ok
             done.append({**result, "group": case.get("group", "other"), "passed": ok, "what": what})
@@ -130,7 +132,7 @@ def main():
     if args.save and args.live:
         args.save.parent.mkdir(parents=True, exist_ok=True)
         args.save.write_text(json.dumps({
-            "name": args.save.stem, "model": harness.MODEL, "code": code_version(),
+            "name": args.save.stem, "model": args.model, "code": code_version(),
             "created": time.strftime("%Y-%m-%d"),
             "cases": [{k: r[k] for k in ("ticket_id", "body", "error", "input_tokens",
                                          "output_tokens", "cost_usd", "seconds")} for r in done],
@@ -139,7 +141,7 @@ def main():
     if args.replay:
         name, model, source = saved["name"], saved["model"], f"replay:{args.replay}"
     elif args.live:
-        name, model, source = (args.save.stem if args.save else "live"), harness.MODEL, "live"
+        name, model, source = (args.save.stem if args.save else "live"), args.model, "live"
     else:
         name, model, source = "offline", "none", "offline"
     run = history.record_run(args.history, name, model, source, done)

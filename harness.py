@@ -10,6 +10,8 @@ import time
 
 import anthropic
 
+import tracing
+
 MODEL = "claude-haiku-5-5"  # evals episode 8: as good as Opus 5.5 on our tickets, about 1/38 of the cost
 MAX_STEPS = 5
 LOOKUP_TRIES = 3
@@ -202,25 +204,29 @@ def save_checkpoint(connection, ticket, messages, status="running"):
 
 def run_tool(connection, ticket, block, timeouts=0):
     # The harness decides what the model may see: only this ticket's account.
-    asked = block.input.get("account_id")
-    print(f"Model asked: {block.name}({asked!r})")
-    trace(connection, ticket, "model", f"asked {block.name}({asked!r})")
-    if block.name != "lookup_account":
-        result, failed = f"Unknown tool: {block.name}", True
-    elif asked != ticket["account_id"]:
-        result, failed = "You may only look up this ticket's account.", True
-    else:
-        account = lookup_with_retries(connection, asked, timeouts)
-        trace(connection, ticket, "lookup",
-              f"asked {asked!r}, matched {account['id']!r} "
-              f"({account['name']}, {account['plan']})")
-        del account["id"]  # the model only gets the name and plan
-        result, failed = json.dumps(account), False
-    if failed:
-        trace(connection, ticket, "guard", result)
-    print(f"Harness answered: {result}")
-    return {"type": "tool_result", "tool_use_id": block.id,
-            "content": result, "is_error": failed}
+    with tracing.span(block.name, "tool", block.input) as step:
+        asked = block.input.get("account_id")
+        print(f"Model asked: {block.name}({asked!r})")
+        trace(connection, ticket, "model", f"asked {block.name}({asked!r})")
+        if block.name != "lookup_account":
+            result, failed = f"Unknown tool: {block.name}", True
+        elif asked != ticket["account_id"]:
+            result, failed = "You may only look up this ticket's account.", True
+        else:
+            account = lookup_with_retries(connection, asked, timeouts)
+            trace(connection, ticket, "lookup",
+                  f"asked {asked!r}, matched {account['id']!r} "
+                  f"({account['name']}, {account['plan']})")
+            del account["id"]  # the model only gets the name and plan
+            result, failed = json.dumps(account), False
+        if failed:
+            trace(connection, ticket, "guard", result)
+            tracing.failed(step, result)
+        print(f"Harness answered: {result}")
+        if step:
+            step.set_output(result)
+        return {"type": "tool_result", "tool_use_id": block.id,
+                "content": result, "is_error": failed}
 
 
 def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0, model=MODEL):
@@ -271,31 +277,34 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0, model=M
 
 
 def save_draft(database, ticket, live=False, stop_after_lookup=False, timeouts=0, model=MODEL):
-    with closing(open_database(database)) as connection:
-        trace(connection, ticket, "ticket",
-              f"{ticket['ticket_id']} from account {ticket['account_id']!r}")
-        if has_draft(connection, ticket):
-            trace(connection, ticket, "draft", "already saved, stopped before the model")
-            return None
-        if live:
-            body = model_reply(connection, ticket, stop_after_lookup, timeouts, model)  # no lock held
-        else:
-            body = template_reply(connection, ticket)
-        trace(connection, ticket, "reply", f"starts {body[:40]!r}")
-        with connection:
-            # Check again inside the lock, so a run that finished first wins.
-            connection.execute("BEGIN IMMEDIATE")
+    with tracing.span(f"ticket {ticket['ticket_id']}", "chain", ticket) as step:
+        with closing(open_database(database)) as connection:
+            trace(connection, ticket, "ticket",
+                  f"{ticket['ticket_id']} from account {ticket['account_id']!r}")
             if has_draft(connection, ticket):
+                trace(connection, ticket, "draft", "already saved, stopped before the model")
                 return None
-            connection.execute(
-                "INSERT INTO drafts (ticket_id, account_id, body) VALUES (?, ?, ?)",
-                (ticket["ticket_id"], ticket["account_id"], body),
-            )
-            connection.execute(
-                "UPDATE checkpoints SET status = 'done' WHERE ticket_id = ?",
-                (ticket["ticket_id"],),
-            )
-        trace(connection, ticket, "draft", f"saved for account {ticket['account_id']!r}")
+            if live:
+                body = model_reply(connection, ticket, stop_after_lookup, timeouts, model)  # no lock held
+            else:
+                body = template_reply(connection, ticket)
+            trace(connection, ticket, "reply", f"starts {body[:40]!r}")
+            with connection:
+                # Check again inside the lock, so a run that finished first wins.
+                connection.execute("BEGIN IMMEDIATE")
+                if has_draft(connection, ticket):
+                    return None
+                connection.execute(
+                    "INSERT INTO drafts (ticket_id, account_id, body) VALUES (?, ?, ?)",
+                    (ticket["ticket_id"], ticket["account_id"], body),
+                )
+                connection.execute(
+                    "UPDATE checkpoints SET status = 'done' WHERE ticket_id = ?",
+                    (ticket["ticket_id"],),
+                )
+            trace(connection, ticket, "draft", f"saved for account {ticket['account_id']!r}")
+        if step:
+            step.set_output(body)
         return body
 
 
@@ -309,6 +318,8 @@ def main():
                         help="Stop on purpose after the first lookup (to practice resuming)")
     parser.add_argument("--timeouts", type=int, default=0, metavar="N",
                         help="Pretend the first N lookup tries time out (to practice retries)")
+    parser.add_argument("--phoenix", action="store_true",
+                        help="Also send this run's steps to Phoenix (evals episode 9)")
     parser.add_argument("--trace", action="store_true",
                         help="Print this ticket's trace instead of running it")
     args = parser.parse_args()
@@ -316,6 +327,8 @@ def main():
         ticket = read_ticket(args.ticket)
         if args.trace:
             return show_trace(args.db, ticket)
+        if args.phoenix:
+            tracing.start()
         body = save_draft(args.db, ticket, live=args.live,
                           stop_after_lookup=args.stop_after_lookup, timeouts=args.timeouts, model=args.model)
     except Stopped as stop:

@@ -27,8 +27,11 @@ class FakeClient:
             return message("refusal", [])
         last = request["messages"][-1]["content"]
         if isinstance(last, str):
-            account = re.search(r"from account (\S+):", last).group(1)
+            account = re.search(r"from account (.+?):\n", last).group(1).strip()  # like the real models
             return message("tool_use", [{"type": "tool_use", "id": "tu1", "name": "lookup_account",
                                          "input": {"account_id": account}}])
-        name = json.loads(last[0]["content"]).get("name", "there")
+        try:
+            name = json.loads(last[0]["content"]).get("name", "there")
+        except ValueError:  # the harness refused the lookup
+            name = "there"
         return message("end_turn", [{"type": "text", "text": self.reply.format(name=name)}])

@@ -1034,6 +1034,106 @@ python eval.py --live --model claude-opus-5-5 --save data/my-opus-run.json
 
 Episode 9 opens the harness up in Phoenix and traces a ticket, step by step.
 
+## 34. See it in Phoenix (evals episode 9)
+
+The eval tells you *that* a ticket failed. A trace shows you *why*: every step the harness took, in
+order. Phoenix is a free, open-source app that draws those traces. It runs on your Mac; nothing goes to
+an account or to the cloud.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-09
+git push
+source .venv/bin/activate
+```
+
+**What's new:** `harness.py --phoenix` sends each step to Phoenix: the ticket, every model call and every
+lookup. `tracing.py` does the sending, and the harness only loads it when you add `--phoenix`.
+`examples/receipt-ticket.json` is T-211, the ticket that fails in every eval run so far.
+
+**Install the tracing client** into the harness (a few seconds):
+
+```sh
+pip install -r requirements-phoenix.txt
+```
+
+**Install Phoenix in its own folder** (about 35 seconds, 750 MB). It needs an older version of the
+Anthropic library than the harness uses, so the two don't share a folder:
+
+```sh
+python3 -m venv ~/Projects/phoenix
+~/Projects/phoenix/bin/pip install arize-phoenix==22.1.0
+```
+
+**Start Phoenix in a second Terminal tab** (Command-T), and leave it running:
+
+```sh
+PHOENIX_HOST=127.0.0.1 PHOENIX_TELEMETRY_ENABLED=false ~/Projects/phoenix/bin/phoenix serve
+```
+
+The first start sets up its database and prints a long list; wait for
+`Phoenix is up and running — open http://127.0.0.1:6006`. `PHOENIX_HOST=127.0.0.1` makes sure Phoenix
+only listens on this Mac (version 22.1.0 already does by default; the setting keeps it that way), and
+`PHOENIX_TELEMETRY_ENABLED=false` stops the Phoenix page sending usage data to its makers. Paste the
+command as one line: if the settings end up on a line of their own, Phoenix starts without them.
+
+**Back in the first tab, trace two tickets.** Free, no key: the template reply has no model steps, so
+each trace is one step, and T-211 fails because its account ID has a space:
+
+```sh
+python harness.py examples/upgrade-ticket.json --phoenix --db data/phoenix.sqlite3
+python harness.py examples/receipt-ticket.json --phoenix --db data/phoenix.sqlite3
+```
+
+```
+Sending this run to Phoenix at http://localhost:6006
+Draft T-104 is in /Users/you/Projects/agent-harness/data/phoenix.sqlite3
+Sending this run to Phoenix at http://localhost:6006
+Error: Account not found. Verify the account ID before drafting.
+```
+
+Or live, with Haiku (four small calls, about $0.0005 for both; set the key with the `read -s` line from
+step 8). Use a new database, so the drafts the free run saved don't stop these:
+
+```sh
+python harness.py examples/upgrade-ticket.json --live --phoenix --db data/phoenix-live.sqlite3
+python harness.py examples/receipt-ticket.json --live --phoenix --db data/phoenix-live.sqlite3
+```
+
+```
+Sending this run to Phoenix at http://localhost:6006
+Model asked: lookup_account('A-10')
+Harness answered: {"name": "Riley", "plan": "Pro"}
+Reply:
+Hi Riley,
+...
+Draft T-104 is in /Users/you/Projects/agent-harness/data/phoenix-live.sqlite3
+Sending this run to Phoenix at http://localhost:6006
+Model asked: lookup_account('A-100')
+Harness answered: You may only look up this ticket's account.
+Error: FOREIGN KEY constraint failed
+```
+
+The reply's words will differ. Open http://localhost:6006, click **agent-harness**, then the T-211 trace.
+It has four steps, and the ones in red failed:
+
+1. **ticket T-211** (red): its input shows `"account_id": "A-100 "`, with the space. Its error is
+   `IntegrityError: FOREIGN KEY constraint failed`, the save at the end.
+2. **anthropic.messages.create**: the model asks to look up `A-100`, without the space.
+3. **lookup_account** (red): the guard refuses, because `A-100` isn't the ticket's `A-100 `.
+4. **anthropic.messages.create**: click it to see the messages. The model writes a reply anyway, and
+   blames "an access error". The harness then tries to save that reply under `A-100 `, which isn't an
+   account, so the save fails.
+
+One space, three steps from the failure. The eval only showed the last one.
+
+When you're done, stop Phoenix with Control-C in its tab. Your traces stay in `~/.phoenix` for next time.
+
+Episode 10 fixes T-211, one failure at a time, starting from this trace.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

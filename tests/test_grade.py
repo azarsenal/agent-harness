@@ -114,6 +114,15 @@ class GradeRun(unittest.TestCase):
         self.assertIn("Grader agrees with you on 1 of 1 (check 1 of 1)", out)
         self.assertNotIn("R-01", out)
 
+    def test_rubric_flag_selects_file(self):
+        other = self.dir / "rubric-v2.md"
+        other.write_text("RUBRIC V2")
+        saved = self.dir / "grades.json"
+        client = FakeGrader(text("fail", "a"), text("pass", "b"), text("pass", "c"))
+        self.run_grade("--live", "--rubric", str(other), "--save", str(saved), client=client)
+        self.assertTrue(all(c["messages"][0]["content"].startswith("RUBRIC V2") for c in client.calls))
+        self.assertEqual(json.loads(saved.read_text())["rubric"], str(other))
+
     def test_live_without_key_says_how(self):
         with self.assertRaises(SystemExit) as stop:
             self.run_grade("--live", key=None)

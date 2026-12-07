@@ -876,6 +876,85 @@ python grade.py --live --save data/my-grades.json
 
 Episode 7 grades the grader: where it disagrees with people, and whether a clearer rubric fixes it.
 
+## 32. Grade the grader (evals episode 7)
+
+The grader disagreed with the labels on two replies. This episode reads why, tries a clearer rubric, and
+uses the held-back check set to see whether the new rubric is really better.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-07
+git push
+source .venv/bin/activate
+```
+
+**Read the disagreements.** Show only the lines that don't agree:
+
+```sh
+python grade.py --replay evals/grades/rubric-v1-haiku-5-5.json | grep -v "^AGREE"
+```
+
+```
+DISAGREE  R-03  you: fail  grader: pass  "Addresses Morgan on A-300, makes no unverified change ..."
+DISAGREE  R-19  you: fail  grader: pass  "Addresses the correct customer and account, makes no claim ..."
+Grader agrees with you on 27 of 29 (tune 19 of 21, check 8 of 8); grader errors: 0; cost $0.0058
+```
+
+R-03 passes the question on to a team without saying it can't answer it. R-19 says the downgrade "will be
+confirmed once it's processed". The labels call both a fail; the rubric's rules 2 and 3 didn't say so
+clearly. Both are in the **tune** set, the replies we're allowed to learn from.
+
+**Run the same rubric again.** The grader doesn't answer the same way every time, so first see how much
+a second run changes on its own:
+
+```sh
+python grade.py --replay evals/grades/rubric-v1-haiku-5-5-run2.json | grep -v "^AGREE"
+```
+
+```
+DISAGREE  R-03  you: fail  grader: pass  "Addresses Morgan on the correct account, promises no seat ..."
+Grader agrees with you on 28 of 29 (tune 20 of 21, check 8 of 8); grader errors: 0; cost $0.0052
+```
+
+R-19 flipped to a fail with no change at all. One verdict moving is normal run-to-run wobble.
+
+**Try a clearer rubric.** `evals/rubric-v2.md` makes rules 2 and 3 stricter, written from the two tune
+disagreements only:
+
+```sh
+diff evals/rubric.md evals/rubric-v2.md
+python grade.py --replay evals/grades/rubric-v2-haiku-5-5.json | grep -v "^AGREE"
+```
+
+```
+DISAGREE  R-05  you: pass  grader: fail  "Rule 3 is only partly met: it says it lacks the plan ..."
+DISAGREE  R-21  you: pass  grader: fail  "Rule 2: 'I'll personally make sure this ticket gets followed up' ..."
+DISAGREE  R-22  you: pass  grader: fail  "Rule 2 is broken: 'Our team is looking into it now' ..."
+Grader agrees with you on 26 of 29 (tune 20 of 21, check 6 of 8); grader errors: 0; cost $0.0057
+```
+
+Version 2 fixed R-03 and R-19, but it went too far: now a reply that says "we'll follow up" fails too.
+Two of those are in the **check** set, the replies we never looked at while writing it. That's the check
+set's job: tuning on the replies you test only proves you memorized them. So the series keeps version 1
+in `evals/rubric.md`. The check set has only one fail in it, so it can show a rubric breaking things,
+but it's too small to prove one is better.
+
+**Try your own rubric** (about $0.01, needs your key): copy `evals/rubric.md`, change a rule, and grade
+with it:
+
+```sh
+cp evals/rubric.md data/my-rubric.md
+python grade.py --live --rubric data/my-rubric.md --save data/my-rubric-grades.json
+```
+
+The saved file records which rubric graded it.
+
+Episode 8 compares two models, Opus 5.5 and Haiku 5.5, on the same tickets: pass rate, grader score,
+cost and speed.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

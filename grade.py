@@ -102,7 +102,8 @@ def main(argv=None):
         replies = [r for r in json.loads(args.replies.read_text(encoding="utf-8")) if r["reply_id"] in labels]
         tickets = {c["ticket"]["ticket_id"]: c["ticket"]
                    for c in json.loads(args.cases.read_text(encoding="utf-8"))}
-        run = grade_all(replies, tickets, args.rubric.read_text(encoding="utf-8"))
+        # the saved file says which rubric graded it, so two rubrics' runs can be told apart later
+        run = {"rubric": str(args.rubric), **grade_all(replies, tickets, args.rubric.read_text(encoding="utf-8"))}
     report(run, labels)
     if args.save:
         args.save.parent.mkdir(parents=True, exist_ok=True)

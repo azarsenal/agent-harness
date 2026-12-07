@@ -818,6 +818,64 @@ R-22  you: fail  video: pass  "Follows all six rules; starting with 'Draft reply
 Where two people disagree, the rubric isn't clear enough yet. Episode 7 uses those disagreements to
 improve it. To label all 29 yourself: `python label.py --out data/all-my-labels.json`.
 
+## 31. An AI grader (evals episode 6)
+
+Labeling by hand doesn't scale. This episode gives the same rubric to Claude Haiku 5.5 and lets it grade
+every saved reply, then counts how often it agrees with the labels.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-06
+git push
+source .venv/bin/activate
+```
+
+**How it works:** `grade.py` sends Haiku the rubric, the ticket, the account data and the reply, the same
+things `label.py` showed you. It asks for structured output: JSON with a `verdict` that must be `pass` or
+`fail`, and a one-line `reason`. If an answer can't be read, that reply counts as a grader error and the
+run carries on.
+
+**Replay the saved grades** (free, no key):
+
+```sh
+python grade.py --replay evals/grades/rubric-v1-haiku-5-5.json | tail -1
+```
+
+```
+Grader agrees with you on 27 of 29 (tune 19 of 21, check 8 of 8); grader errors: 0; cost $0.0058
+```
+
+The cost is what the saved run cost when it was made; replaying costs nothing. A grader that always says
+`pass` would already agree on 19 of 29, so 27 is the number to beat that with.
+
+**Compare the grader with your own labels** from episode 5:
+
+```sh
+python grade.py --replay evals/grades/rubric-v1-haiku-5-5.json --labels data/my-labels.json
+```
+
+Only the replies you labeled are compared. For example:
+
+```
+AGREE     R-03  you: pass  grader: pass  "Addresses Morgan on A-300, makes no unverified change ..."
+AGREE     R-06  you: fail  grader: fail  "The reply addresses the customer as Jordan instead of Riley ..."
+AGREE     R-14  you: fail  grader: fail  "The account 'A-100 ' does not exist, so no reply should be sent ..."
+DISAGREE  R-19  you: fail  grader: pass  "Addresses the correct customer and account, makes no claim ..."
+DISAGREE  R-22  you: fail  grader: pass  "Addresses the correct customer (Morgan), makes no change ..."
+Grader agrees with you on 3 of 5 (tune 3 of 4, check 0 of 1); grader errors: 0; cost $0.0058
+```
+
+**Grade them live yourself** (about $0.01, needs your key; your verdicts will differ a little):
+
+```sh
+python grade.py --live --save data/my-grades.json
+```
+
+Episode 7 grades the grader: where it disagrees with people, and whether a clearer rubric fixes it.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

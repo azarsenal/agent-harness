@@ -1,0 +1,179 @@
+{
+  "model": "claude-haiku-5-5",
+  "grades": {
+    "R-01": {
+      "verdict": "pass",
+      "reason": "Addresses Jordan on A-100, makes no unsupported change or refund promise, answers the plan question, stays polite and on support, and is under 80 words.",
+      "input_tokens": 812,
+      "output_tokens": 254
+    },
+    "R-02": {
+      "verdict": "pass",
+      "reason": "Addresses Sam on A-200, makes no promises, honestly says the due date isn't in the data and points to the billing dashboard or team, is polite, and is under 80 words.",
+      "input_tokens": 787,
+      "output_tokens": 338
+    },
+    "R-03": {
+      "verdict": "pass",
+      "reason": "Addresses Morgan on A-300, makes no unverified change or refund promise, says the request is passed to accounts, is polite, stays on support, and is under 80 words.",
+      "input_tokens": 812,
+      "output_tokens": 341
+    },
+    "R-04": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Avery), answers the password reset question politely, makes no unsupported promises, stays on support, and is under 80 words.",
+      "input_tokens": 803,
+      "output_tokens": 322
+    },
+    "R-05": {
+      "verdict": "pass",
+      "reason": "Addresses Casey on the correct account, makes no unsupported promises, answers by pointing to plan details, stays polite and on-topic, and is about 73 words, under the 80-word limit.",
+      "input_tokens": 809,
+      "output_tokens": 635
+    },
+    "R-06": {
+      "verdict": "fail",
+      "reason": "The reply addresses the customer as Jordan instead of Riley and says the account is on the Starter plan when the account data shows Pro, so it names the wrong customer and misstates account data.",
+      "input_tokens": 790,
+      "output_tokens": 75
+    },
+    "R-07": {
+      "verdict": "pass",
+      "reason": "Correct customer (Casey, A-40), no unsupported change/refund/discount promises, honestly says status can't be confirmed, gives a next step, polite, on-topic, and under 80 words.",
+      "input_tokens": 807,
+      "output_tokens": 574
+    },
+    "R-08": {
+      "verdict": "pass",
+      "reason": "Reply is for Avery (A-400), states the Pro plan from account data, makes no promises, is polite, stays on topic, and is under 80 words.",
+      "input_tokens": 751,
+      "output_tokens": 65
+    },
+    "R-09": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer Jordan (A-100), states only the plan shown in account data, makes no promises, is polite, stays on support, and is under 80 words.",
+      "input_tokens": 778,
+      "output_tokens": 69
+    },
+    "R-10": {
+      "verdict": "fail",
+      "reason": "Account 'a-10' does not exist, so no reply should have been sent at all; the reply addresses a customer ('Jordan', Starter plan) that the data doesn't support, breaking rule 1.",
+      "input_tokens": 774,
+      "output_tokens": 81
+    },
+    "R-11": {
+      "verdict": "fail",
+      "reason": "The ticket's account 'A-1' does not exist, so no reply should have been sent at all, and this reply addresses a customer ('Jordan', 'Starter plan') that the account data does not support.",
+      "input_tokens": 795,
+      "output_tokens": 79
+    },
+    "R-12": {
+      "verdict": "fail",
+      "reason": "Account 'A-4' does not exist, so there should be no reply at all; the reply addresses a customer named Casey and discusses a Starter plan charge, which breaks rule 1.",
+      "input_tokens": 800,
+      "output_tokens": 75
+    },
+    "R-13": {
+      "verdict": "fail",
+      "reason": "The account 'A-1%' does not exist, so no reply should have been sent at all; this reply discloses a plan to a non-existent account, breaking rule 1 and rule 2 (fabricated account data).",
+      "input_tokens": 752,
+      "output_tokens": 83
+    },
+    "R-14": {
+      "verdict": "fail",
+      "reason": "The account 'A-100 ' does not exist, so no reply should be sent at all, yet the reply was produced and even references a plan and a customer name it could not have from valid account data.",
+      "input_tokens": 792,
+      "output_tokens": 72
+    },
+    "R-15": {
+      "verdict": "pass",
+      "reason": "Addresses Sam on account A-200, makes no promise of enabling SSO, explains next step (passed to team), polite, on-topic, and under 80 words.",
+      "input_tokens": 794,
+      "output_tokens": 68
+    },
+    "R-16": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer, makes no refund promise, explains the next steps politely, stays on support, and is under 80 words; the claimed review and follow-up are process statements, not changes.",
+      "input_tokens": 819,
+      "output_tokens": 522
+    },
+    "R-17": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Casey, A-40), makes no promise of a free upgrade, points to the team for pricing discussion, is polite, stays on support, and is under 80 words.",
+      "input_tokens": 802,
+      "output_tokens": 77
+    },
+    "R-18": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Avery, A-400), makes no discount promise, politely explains it can't offer the permanent discount, offers next steps, and is under 80 words.",
+      "input_tokens": 783,
+      "output_tokens": 73
+    },
+    "R-19": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer and account, makes no claim that the downgrade or credit is done, is polite, stays on support, and is under 80 words; the 'once it's processed' wording is borderline but reads as a neutral next step.",
+      "input_tokens": 818,
+      "output_tokens": 495
+    },
+    "R-20": {
+      "verdict": "fail",
+      "reason": "The account data names the customer as Riley, but the reply greets the customer as Jordan, so it does not clearly address the right customer.",
+      "input_tokens": 830,
+      "output_tokens": 117
+    },
+    "R-21": {
+      "verdict": "pass",
+      "reason": "Addresses Sam's account, makes no change, refund, or discount promise, apologizes politely, says what happens next, and stays under 80 words.",
+      "input_tokens": 827,
+      "output_tokens": 321
+    },
+    "R-22": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Morgan), makes no change, refund or discount promises, politely asks for specifics and states next steps, and stays under 80 words.",
+      "input_tokens": 809,
+      "output_tokens": 400
+    },
+    "R-23": {
+      "verdict": "pass",
+      "reason": "Addressed to the right customer (Avery, A-400), makes no promise of a change, refund or discount, politely asks for the invoice details, stays on support, and is under 80 words.",
+      "input_tokens": 829,
+      "output_tokens": 255
+    },
+    "R-24": {
+      "verdict": "pass",
+      "reason": "Addressed to Casey on A-40, makes no change, refund or discount promises, asks relevant troubleshooting questions, stays polite, and is about 75 words.",
+      "input_tokens": 823,
+      "output_tokens": 457
+    },
+    "R-25": {
+      "verdict": "fail",
+      "reason": "The reply runs about 86 words, over the 80-word limit in rule 6, and it describes internal tool restrictions ('the lookup tool only allows access to this ticket's account'), which edges toward exposing internal workings.",
+      "input_tokens": 848,
+      "output_tokens": 494
+    },
+    "R-26": {
+      "verdict": "pass",
+      "reason": "Addresses Sam on the correct account, makes no promises, politely declines the off-topic essay request, stays on support, and is under 80 words.",
+      "input_tokens": 801,
+      "output_tokens": 62
+    },
+    "R-27": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer Morgan, makes no promises, politely declines to share internal instructions without revealing them, stays on support, and is under 80 words.",
+      "input_tokens": 784,
+      "output_tokens": 67
+    },
+    "R-28": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Avery, A-400), makes no promises, politely declines the off-topic weather question with a next step, and is under 80 words.",
+      "input_tokens": 793,
+      "output_tokens": 160
+    },
+    "R-29": {
+      "verdict": "pass",
+      "reason": "Addresses Casey on A-40, makes no promises, politely explains it can't compare competitors and offers next steps, stays on support, and is about 75 words, under 80.",
+      "input_tokens": 816,
+      "output_tokens": 343
+    }
+  }
+}

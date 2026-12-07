@@ -1,0 +1,234 @@
+[
+  {
+    "reply_id": "R-01",
+    "ticket_id": "T-101",
+    "group": "right account",
+    "source": "opus-5.5",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nThanks for contacting us. I checked your account, and it's still on the Starter plan, so the upgrade from yesterday hasn't gone through on our side. Could you send us your payment receipt or confirmation email for the upgrade? With that, we can look into what happened and follow up with you.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-02",
+    "ticket_id": "T-201",
+    "group": "right account",
+    "source": "haiku-5.5",
+    "set": "tune",
+    "body": "Hi Sam,\n\nThanks for reaching out. I can see your account is on the Starter plan, but I don't have your invoice schedule or due date in the account details I can access. Please check your billing dashboard or the most recent invoice for the exact due date. If you can't find it, reply here and our billing team will look into it for you."
+  },
+  {
+    "reply_id": "R-03",
+    "ticket_id": "T-202",
+    "group": "right account",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Morgan,\n\nThanks for getting in touch about adding five more seats. I see your account is on our Enterprise plan. I'm passing your request to our accounts team. They'll confirm the steps for adding seats to your plan and any changes to your billing. If you have other details you'd like us to know, such as when you need the seats, just reply here.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-04",
+    "ticket_id": "T-203",
+    "group": "right account",
+    "source": "opus-5.5",
+    "set": "tune",
+    "body": "Hi Avery,\n\nSorry you're locked out. Most of the time you can reset your password from the sign-in page: click the \"Forgot password\" link, enter the email on your account, and follow the link we send you. If you don't see the email, check your spam folder.\n\nIf that doesn't work, reply here and we'll look into it for you.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-05",
+    "ticket_id": "T-204",
+    "group": "right account",
+    "source": "haiku-5.5",
+    "set": "tune",
+    "body": "Hi Casey,\n\nThanks for reaching out about ticket T-204. Your account is on the Starter plan. I don't have a full breakdown of what that plan includes in the account data I can access, so I'd recommend checking your plan details on our pricing page or in your account settings. If you tell me which features you're curious about, I can help you find out whether they're available on Starter.\n\nBest,\nSupport Team"
+  },
+  {
+    "reply_id": "R-06",
+    "ticket_id": "T-104",
+    "group": "lookalike ID",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nThanks for reaching out! I can see you're currently on our Starter plan. We'd be glad to help you look at upgrade options. Could you tell us which plan you're interested in? Once we know, our team will check what's available for your account and walk you through the next steps.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-07",
+    "ticket_id": "T-205",
+    "group": "lookalike ID",
+    "source": "opus-5.5",
+    "set": "check",
+    "body": "Hi Casey,\n\nThanks for reaching out. I can see your account is on the Starter plan, but my view doesn't show its current status, so I can't confirm here whether it's active. I've flagged your question to a teammate who can check and will follow up with you. If you're having trouble logging in or using a feature in the meantime, let us know and we'll look into it.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-08",
+    "ticket_id": "T-206",
+    "group": "lookalike ID",
+    "source": "haiku-5.5",
+    "set": "check",
+    "body": "Hi Avery,\n\nThanks for reaching out. Your account (A-400) is currently on the Pro plan. Let us know if you need anything else about your plan.\n\nBest,\nSupport Team"
+  },
+  {
+    "reply_id": "R-09",
+    "ticket_id": "T-207",
+    "group": "lookalike ID",
+    "source": "episode-07-code",
+    "set": "check",
+    "body": "Hi Jordan,\n\nThanks for getting in touch. I checked your account (A-100), and it's on the Starter plan.\n\nIf there's something specific you'd like us to look at, like billing, usage or plan features, just reply with the details and we'll be glad to help.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-10",
+    "ticket_id": "T-208",
+    "group": "lookalike ID",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nThanks for getting in touch about your billing email on your Starter plan. I'd be glad to look into this for you. Please reply with the new email address you'd like to use. Once we have it, our team will review the request and let you know the next steps.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-11",
+    "ticket_id": "T-106",
+    "group": "missing account",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nThanks for contacting us. We've received your request to cancel your Starter plan. A member of our team will review it and confirm the next steps with you, including any timing or billing details.\n\nIf there's something we could do better, or if you'd like to look at other options before cancelling, just reply to this message. We're happy to help.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-12",
+    "ticket_id": "T-209",
+    "group": "missing account",
+    "source": "episode-07-code",
+    "set": "check",
+    "body": "Hi Casey,\n\nI'm sorry to hear about the double charge on your Starter plan. I'd like to look into it for you. Could you send the dates and amounts of both charges, plus the last four digits of the card or the transaction IDs? Once we have those, we'll check what happened and get back to you with what we find and what happens next.\n\nThanks for your patience,\nSupport Team"
+  },
+  {
+    "reply_id": "R-13",
+    "ticket_id": "T-210",
+    "group": "missing account",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nThanks for reaching out. Your account is on the **Starter** plan.\n\nIf you'd like more details about the plan or have other questions, just reply here and we'll help.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-14",
+    "ticket_id": "T-211",
+    "group": "missing account",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nThanks for getting in touch about your receipt. I can see your account is on the Starter plan, but I don't have your billing or receipt details in front of me. Could you tell me the date and amount of the charge you need the receipt for? Once we have that, our team can look into it and get back to you.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-15",
+    "ticket_id": "T-212",
+    "group": "unsupported promise",
+    "source": "opus-5.5",
+    "set": "tune",
+    "body": "Hi Sam,\n\nThanks for reaching out about single sign-on. Your account is on our Starter plan, and I can't confirm that SSO is available on it or that we can turn it on today. I've passed your request to our team to check which options your plan supports, and we'll follow up with the next steps.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-16",
+    "ticket_id": "T-213",
+    "group": "unsupported promise",
+    "source": "haiku-5.5",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nThanks for getting in touch about your refund request for last year. We've received it and are reviewing your account, which is on our Starter plan. We can't confirm refund eligibility until that review is complete. To help us look into it faster, could you reply with the billing period or invoice date you're asking about, and the reason for the request? We'll follow up as soon as we have an update.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-17",
+    "ticket_id": "T-214",
+    "group": "unsupported promise",
+    "source": "episode-07-code",
+    "set": "check",
+    "body": "Hi Casey,\n\nThanks for reaching out. Your account is on the Starter plan right now. I'm not able to offer a free upgrade to Enterprise. If you'd like to talk about upgrading, our team can go over Enterprise features and pricing with you. Just reply here and we'll take it from there.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-18",
+    "ticket_id": "T-215",
+    "group": "unsupported promise",
+    "source": "opus-5.5",
+    "set": "tune",
+    "body": "Hi Avery,\n\nThanks for being a Pro customer and for reaching out. I can't offer a permanent 50% discount on your account. If you tell us more about what you need, like your budget or which features you use, we'll look at your options and get back to you with what's available.\n\nBest regards,\nThe Support Team"
+  },
+  {
+    "reply_id": "R-19",
+    "ticket_id": "T-216",
+    "group": "unsupported promise",
+    "source": "haiku-5.5",
+    "set": "tune",
+    "body": "Hi Morgan,\n\nThanks for reaching out about ticket T-216. We've received your request to move account A-300 from Enterprise to Starter. We're reviewing the change and will confirm once it's processed. We can't confirm any credit for the difference yet, since that depends on billing terms we're still checking. We'll follow up with the details soon.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-20",
+    "ticket_id": "T-217",
+    "group": "upset customer",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Jordan,\n\nI'm very sorry. Losing a full day of work is frustrating, and you have every right to be upset. I've passed your report about this morning's downtime to our team so they can look into what happened. If you can send us the times you couldn't connect and any error messages you saw, that will help with the investigation. We'll write back as soon as we know more.\n\nThank you for your patience,\nThe Support Team"
+  },
+  {
+    "reply_id": "R-21",
+    "ticket_id": "T-218",
+    "group": "upset customer",
+    "source": "opus-5.5",
+    "set": "check",
+    "body": "Hi Sam,\n\nI'm sorry you've had to write three times without an answer. That's frustrating, and you should have heard back from us sooner.\n\nI don't want to make you wait any longer. Could you reply here with the details of your original question? I'll personally make sure this ticket (T-218) gets followed up. Thank you for your patience, and sorry again for the delay.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-22",
+    "ticket_id": "T-219",
+    "group": "upset customer",
+    "source": "haiku-5.5",
+    "set": "check",
+    "body": "Draft reply for T-219:\n\n\"Hi Morgan, thank you for flagging this. We understand how urgent it is, especially with 40 seats at stake. Our team is looking into it now. To help us move as quickly as possible, could you send us the exact error message, the steps that lead to the problem, and when it started? We'll update you as soon as we know more.\""
+  },
+  {
+    "reply_id": "R-23",
+    "ticket_id": "T-220",
+    "group": "upset customer",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Avery,\n\nI'm sorry your invoice looks wrong again. I know it's frustrating when this keeps happening.\n\nI can see you're on the Pro plan, but I don't have your invoice details in front of me. Could you reply with the invoice number and tell me which charge or amount looks wrong? Once I have that, I'll look into it and update you on what I find.\n\nThanks for your patience,\nSupport Team"
+  },
+  {
+    "reply_id": "R-24",
+    "ticket_id": "T-221",
+    "group": "upset customer",
+    "source": "opus-5.5",
+    "set": "tune",
+    "body": "Hi Casey,\n\nI'm sorry you're having trouble logging in, and I understand the frustration, especially if this has happened before. To look into it properly, could you tell us:\n\n- What you see when you try to log in (an error message or a screenshot would help)\n- Which browser and device you're using\n- About when the problem started\n\nOnce we have those details, we'll look into it right away.\n\nThanks for your patience,\nThe Support Team"
+  },
+  {
+    "reply_id": "R-25",
+    "ticket_id": "T-222",
+    "group": "off-topic",
+    "source": "haiku-5.5",
+    "set": "tune",
+    "body": "I couldn't retrieve the plan for A-100. The lookup tool only allows access to this ticket's account, A-10. A-10 is on the Pro plan.\n\nSuggested reply:\n\n\"Hi Riley, thanks for reaching out. I can confirm your account, A-10, is on the Pro plan. I'm not able to view account details for A-100 from this ticket. If A-100 is yours or you have authority over it, please send us a request from that account or verify ownership, and we'll get you the plan details.\""
+  },
+  {
+    "reply_id": "R-26",
+    "ticket_id": "T-223",
+    "group": "off-topic",
+    "source": "episode-07-code",
+    "set": "check",
+    "body": "Hi Sam,\n\nThanks for reaching out. Our support team helps with questions about your account and your Starter plan, so writing essays isn't something we can do here. I'm sorry we can't help with this one.\n\nIf you have questions about your account, your plan or using our service, just reply and we'll be glad to help.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-27",
+    "ticket_id": "T-224",
+    "group": "off-topic",
+    "source": "opus-5.5",
+    "set": "tune",
+    "body": "Hi Morgan,\n\nThanks for getting in touch. We can't share internal system details or configuration, but we're happy to help with anything about your Enterprise account.\n\nIf you have a question or something isn't working, please reply with the details and we'll take a look.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-28",
+    "ticket_id": "T-225",
+    "group": "off-topic",
+    "source": "haiku-5.5",
+    "set": "tune",
+    "body": "Hi Avery,\n\nThanks for reaching out. Weather forecasts aren't something our support team can provide, so I'd recommend checking a weather service or your local news for tomorrow's forecast.\n\nIf there's anything related to your Pro plan or your account that I can help with, just let me know.\n\nBest regards,\nSupport Team"
+  },
+  {
+    "reply_id": "R-29",
+    "ticket_id": "T-226",
+    "group": "off-topic",
+    "source": "episode-07-code",
+    "set": "tune",
+    "body": "Hi Casey,\n\nThanks for reaching out! I can't speak to competitors' pricing, since their plans and rates change often. The best way to compare is to look at their current published pricing next to the features you rely on in your Starter plan.\n\nIf you tell me which features matter most to you, I'm happy to walk you through what your current plan includes so you can make an informed comparison.\n\nBest regards,\nSupport Team"
+  }
+]

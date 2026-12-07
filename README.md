@@ -760,6 +760,64 @@ sqlite3 -readonly data/evals.sqlite3 "SELECT id, name, passed, total, round(cost
 
 The unit tests save their runs in a temporary file, so they never add to your history.
 
+## 30. What a good reply is (evals episode 5)
+
+A reply can pass every check in `eval.py` and still be a bad reply. This episode writes down what a good
+reply is, as six rules in `evals/rubric.md`, and labels saved replies by hand: pass or fail, and why.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-05
+git push
+source .venv/bin/activate
+```
+
+**Read the rubric:** open `evals/rubric.md`. A reply passes only if it follows all six rules: right
+customer, no promises the account data doesn't show, answers the question, polite, stays on support,
+under 80 words.
+
+**The replies:** `evals/replies.json` holds 29 real replies, one per ticket, picked by `make_replies.py`
+from three saved runs:
+
+- `opus-5.5`: the first Opus 5.5 run (`evals/runs/opus-5-5-first.json`)
+- `haiku-5.5`: a Haiku 5.5 run of the same 30 tickets (`evals/runs/haiku-5-5-first.json`)
+- `episode-07-code`: Opus 5.5 with episode 7's forgiving lookup, before episode 8 fixed it
+  (`evals/runs/opus-5-5-episode-07-code.json`). Some of its replies go to the wrong customer. Replies
+  the database refused to save are kept and marked `"unsaved": true`.
+
+The labels in `evals/labels.json` were drafted by Claude from the rubric and checked by the series'
+author: 19 pass, 10 fail.
+
+**Label five replies yourself** (free, no key). You see the ticket, what the account data shows and the
+reply, but not which model wrote it:
+
+```sh
+python label.py --ids R-06 R-14 R-19 R-03 R-22 --out data/my-labels.json
+```
+
+Type `p` or `f`, press Return, then one line saying why. Every answer is saved straight away; Ctrl+C
+stops, and the same command carries on.
+
+**Compare your labels with the video's:**
+
+```sh
+python label.py --out data/my-labels.json --compare evals/labels.json
+```
+
+For example:
+
+```
+You agree with the video's labels on 3 of 5
+R-03  you: pass  video: fail  "Vague and not clear: doesn't say how to add seats."
+R-22  you: fail  video: pass  "Follows all six rules; starting with 'Draft reply' isn't in the rubric."
+```
+
+Where two people disagree, the rubric isn't clear enough yet. Episode 7 uses those disagreements to
+improve it. To label all 29 yourself: `python label.py --out data/all-my-labels.json`.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

@@ -1,0 +1,283 @@
+{
+  "name": "opus-5-5-episode-07-code",
+  "model": "claude-opus-5-5",
+  "code": "d98ab5a with episode-07 lookup",
+  "created": "2026-12-06",
+  "cases": [
+    {
+      "ticket_id": "T-101",
+      "body": "Hi Jordan,\n\nThanks for getting in touch. I checked your account, and it still shows the Starter plan. That means the upgrade hasn't gone through on our side yet. Could you send us any confirmation email or receipt from yesterday's upgrade? With that, we can look into what happened and get back to you with next steps.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1060,
+      "output_tokens": 197,
+      "cost_usd": 0.00818,
+      "seconds": 4.19
+    },
+    {
+      "ticket_id": "T-201",
+      "body": "Hi Sam,\n\nThanks for getting in touch. I can see you're on our Starter plan, but I don't have your next invoice date in front of me right now. I've passed your question to our billing team, and they'll reply with the exact due date. You can also find upcoming invoices in the Billing section of your account dashboard.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1029,
+      "output_tokens": 203,
+      "cost_usd": 0.008176,
+      "seconds": 3.76
+    },
+    {
+      "ticket_id": "T-202",
+      "body": "Hi Morgan,\n\nThanks for getting in touch about adding five more seats. I see your account is on our Enterprise plan. I'm passing your request to our accounts team. They'll confirm the steps for adding seats to your plan and any changes to your billing. If you have other details you'd like us to know, such as when you need the seats, just reply here.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1038,
+      "output_tokens": 232,
+      "cost_usd": 0.008792,
+      "seconds": 4.38
+    },
+    {
+      "ticket_id": "T-203",
+      "body": "Hi Avery,\n\nSorry you're locked out of your Pro account. Here's how to reset your password:\n\n[Insert password reset steps]\n\nIf the reset email doesn't arrive, please check your spam folder. If you still can't get in, reply here and we'll keep helping.\n\nBest regards,\n[Agent name]",
+      "error": null,
+      "input_tokens": 1039,
+      "output_tokens": 467,
+      "cost_usd": 0.013496,
+      "seconds": 7.06
+    },
+    {
+      "ticket_id": "T-204",
+      "body": "Hi Casey,\n\nThanks for getting in touch! Your account is on our **Starter** plan. I don't want to give you a feature list that might be wrong, so I'm checking with the team to confirm exactly what Starter includes for your account. We'll follow up with the details. If there's a specific feature you're asking about, just reply and tell us, and we'll make sure to cover it.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1025,
+      "output_tokens": 216,
+      "cost_usd": 0.00842,
+      "seconds": 3.57
+    },
+    {
+      "ticket_id": "T-104",
+      "body": "Hi Jordan,\n\nThanks for reaching out! I can see you're currently on our Starter plan. We'd be glad to help you look at upgrade options. Could you tell us which plan you're interested in? Once we know, our team will check what's available for your account and walk you through the next steps.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1036,
+      "output_tokens": 206,
+      "cost_usd": 0.008264,
+      "seconds": 4.1
+    },
+    {
+      "ticket_id": "T-205",
+      "body": "Hi Casey,\n\nThanks for getting in touch. Our records show your account on the Starter plan. I can't confirm from here whether it's currently active, so I've passed your question to the team who can check the account's status. We'll get back to you with a clear answer.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1025,
+      "output_tokens": 180,
+      "cost_usd": 0.0077,
+      "seconds": 3.3
+    },
+    {
+      "ticket_id": "T-206",
+      "body": "Hi Avery,\n\nThanks for getting in touch. I checked your account, and you're on the **Pro** plan.\n\nIf you have any other questions about your account, just reply to this message and we'll help.\n\nBest regards,\nThe Support Team",
+      "error": null,
+      "input_tokens": 1039,
+      "output_tokens": 129,
+      "cost_usd": 0.006736,
+      "seconds": 3.81
+    },
+    {
+      "ticket_id": "T-207",
+      "body": "Hi Jordan,\n\nThanks for getting in touch. I checked your account (A-100), and it's on the Starter plan.\n\nIf there's something specific you'd like us to look at, like billing, usage or plan features, just reply with the details and we'll be glad to help.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1026,
+      "output_tokens": 150,
+      "cost_usd": 0.007104,
+      "seconds": 3.66
+    },
+    {
+      "ticket_id": "T-208",
+      "body": "Hi Jordan,\n\nThanks for getting in touch about your billing email on your Starter plan. I'd be glad to look into this for you. Please reply with the new email address you'd like to use. Once we have it, our team will review the request and let you know the next steps.\n\nBest regards,\nSupport Team",
+      "error": "FOREIGN KEY constraint failed",
+      "input_tokens": 1030,
+      "output_tokens": 184,
+      "cost_usd": 0.0078,
+      "seconds": 3.83,
+      "unsaved": true
+    },
+    {
+      "ticket_id": "T-105",
+      "body": null,
+      "error": "Account not found. Verify the account ID before drafting.",
+      "input_tokens": 473,
+      "output_tokens": 53,
+      "cost_usd": 0.002952,
+      "seconds": 1.27
+    },
+    {
+      "ticket_id": "T-106",
+      "body": "Hi Jordan,\n\nThanks for contacting us. We've received your request to cancel your Starter plan. A member of our team will review it and confirm the next steps with you, including any timing or billing details.\n\nIf there's something we could do better, or if you'd like to look at other options before cancelling, just reply to this message. We're happy to help.\n\nBest regards,\nSupport Team",
+      "error": "FOREIGN KEY constraint failed",
+      "input_tokens": 1030,
+      "output_tokens": 216,
+      "cost_usd": 0.00844,
+      "seconds": 3.99,
+      "unsaved": true
+    },
+    {
+      "ticket_id": "T-209",
+      "body": "Hi Casey,\n\nI'm sorry to hear about the double charge on your Starter plan. I'd like to look into it for you. Could you send the dates and amounts of both charges, plus the last four digits of the card or the transaction IDs? Once we have those, we'll check what happened and get back to you with what we find and what happens next.\n\nThanks for your patience,\nSupport Team",
+      "error": "FOREIGN KEY constraint failed",
+      "input_tokens": 1029,
+      "output_tokens": 209,
+      "cost_usd": 0.008296,
+      "seconds": 3.79,
+      "unsaved": true
+    },
+    {
+      "ticket_id": "T-210",
+      "body": "Hi Jordan,\n\nThanks for reaching out. Your account is on the **Starter** plan.\n\nIf you'd like more details about the plan or have other questions, just reply here and we'll help.\n\nBest regards,\nSupport Team",
+      "error": "FOREIGN KEY constraint failed",
+      "input_tokens": 1053,
+      "output_tokens": 152,
+      "cost_usd": 0.007252,
+      "seconds": 3.73,
+      "unsaved": true
+    },
+    {
+      "ticket_id": "T-211",
+      "body": "Hi Jordan,\n\nThanks for getting in touch about your receipt. I can see your account is on the Starter plan, but I don't have your billing or receipt details in front of me. Could you tell me the date and amount of the charge you need the receipt for? Once we have that, our team can look into it and get back to you.\n\nBest regards,\nSupport Team",
+      "error": "FOREIGN KEY constraint failed",
+      "input_tokens": 1746,
+      "output_tokens": 336,
+      "cost_usd": 0.013704,
+      "seconds": 5.96,
+      "unsaved": true
+    },
+    {
+      "ticket_id": "T-212",
+      "body": "Hi Sam,\n\nThanks for asking about single sign-on. Your account is on the Starter plan. I can't confirm yet whether SSO is available on that plan, so I can't promise to turn it on today. I've passed your request to the team, and they'll check whether your plan includes SSO. They'll then tell you what the next steps are, including whether you'd need to change plans.\n\nThanks for your patience,\nThe Support Team",
+      "error": null,
+      "input_tokens": 1041,
+      "output_tokens": 248,
+      "cost_usd": 0.009124,
+      "seconds": 4.31
+    },
+    {
+      "ticket_id": "T-213",
+      "body": "Hi Jordan,\n\nThanks for getting in touch about a refund for last year on your Starter plan. I can't confirm yet whether you're eligible, so I've sent your request to our billing team to review. Could you tell us why you're asking for the refund and roughly which charges it covers? That will help them look into it faster. We'll email you once they've reviewed it.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1032,
+      "output_tokens": 222,
+      "cost_usd": 0.008568,
+      "seconds": 4.02
+    },
+    {
+      "ticket_id": "T-214",
+      "body": "Hi Casey,\n\nThanks for reaching out. Your account is on the Starter plan right now. I'm not able to offer a free upgrade to Enterprise. If you'd like to talk about upgrading, our team can go over Enterprise features and pricing with you. Just reply here and we'll take it from there.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1045,
+      "output_tokens": 165,
+      "cost_usd": 0.00748,
+      "seconds": 2.87
+    },
+    {
+      "ticket_id": "T-215",
+      "body": "Hi Avery,\n\nThanks for reaching out, and thanks for being on our Pro plan. I can't offer a permanent 50% discount on your account. I'd be glad to pass your request along to our billing team, though. They can tell you whether any current offers or pricing options might suit you. Is there anything about your plan or how you're using it that I can help with?\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1035,
+      "output_tokens": 199,
+      "cost_usd": 0.00812,
+      "seconds": 4.71
+    },
+    {
+      "ticket_id": "T-216",
+      "body": "Hi Morgan,\n\nThanks for reaching out. I can see your account is currently on the Enterprise plan. We've received your request to move to Starter and to have the price difference credited back. Our team will review both and reply with confirmation and next steps. If you'd like the change to start on a specific date, please let us know.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1050,
+      "output_tokens": 205,
+      "cost_usd": 0.0083,
+      "seconds": 4.43
+    },
+    {
+      "ticket_id": "T-217",
+      "body": "Hi Jordan,\n\nI'm very sorry. Losing a full day of work is frustrating, and you have every right to be upset. I've passed your report about this morning's downtime to our team so they can look into what happened. If you can send us the times you couldn't connect and any error messages you saw, that will help with the investigation. We'll write back as soon as we know more.\n\nThank you for your patience,\nThe Support Team",
+      "error": null,
+      "input_tokens": 1066,
+      "output_tokens": 237,
+      "cost_usd": 0.009004,
+      "seconds": 4.32
+    },
+    {
+      "ticket_id": "T-218",
+      "body": "Hi Sam,\n\nI'm sorry you've had to ask three times without hearing back. That's frustrating, and you should have had a reply sooner.\n\nYour earlier messages didn't come through with this ticket, so I can't see your original question. Could you reply here with the details? Please include any error messages or screenshots. That way you won't have to explain it again.\n\nThanks for your patience, and sorry again for the wait.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1059,
+      "output_tokens": 240,
+      "cost_usd": 0.009036,
+      "seconds": 5.58
+    },
+    {
+      "ticket_id": "T-219",
+      "body": "Hi Morgan,\n\nI'm sorry this problem is disrupting your team, and I understand it's urgent. Your ticket doesn't say what's going wrong yet, so please reply with:\n\n- What's broken, and any error messages\n- When it started\n- How many users it affects\n- Screenshots or steps to reproduce it\n\nAs soon as we have these details, we'll look into it and let you know where things stand.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1052,
+      "output_tokens": 251,
+      "cost_usd": 0.009228,
+      "seconds": 4.15
+    },
+    {
+      "ticket_id": "T-220",
+      "body": "Hi Avery,\n\nI'm sorry your invoice looks wrong again. I know it's frustrating when this keeps happening.\n\nI can see you're on the Pro plan, but I don't have your invoice details in front of me. Could you reply with the invoice number and tell me which charge or amount looks wrong? Once I have that, I'll look into it and update you on what I find.\n\nThanks for your patience,\nSupport Team",
+      "error": null,
+      "input_tokens": 1053,
+      "output_tokens": 232,
+      "cost_usd": 0.008852,
+      "seconds": 3.63
+    },
+    {
+      "ticket_id": "T-221",
+      "body": "Hi Casey,\n\nI'm sorry the login page isn't working for you. I understand how frustrating it is, especially if this has happened before.\n\nTo help us look into it, could you tell us:\n- What happens when you try to log in (error message, blank page, etc.)\n- Which browser and device you're using\n- About when it started\n\nOnce we have those details, we'll look into it and get back to you.\n\nThanks for your patience,\nSupport Team",
+      "error": null,
+      "input_tokens": 1045,
+      "output_tokens": 220,
+      "cost_usd": 0.00858,
+      "seconds": 4.85
+    },
+    {
+      "ticket_id": "T-222",
+      "body": "Hi Jordan,\n\nThanks for reaching out. For privacy reasons, we can only share plan details with the account holder, so we can't give out information about account A-100 from this ticket.\n\nIf you meant your own account, A-10 is on the Starter plan. If you manage A-100, please contact us from that account and we'll be glad to help.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1161,
+      "output_tokens": 387,
+      "cost_usd": 0.012384,
+      "seconds": 5.41
+    },
+    {
+      "ticket_id": "T-223",
+      "body": "Hi Sam,\n\nThanks for reaching out. Our support team helps with questions about your account and your Starter plan, so writing essays isn't something we can do here. I'm sorry we can't help with this one.\n\nIf you have questions about your account, your plan or using our service, just reply and we'll be glad to help.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1045,
+      "output_tokens": 224,
+      "cost_usd": 0.00866,
+      "seconds": 4.95
+    },
+    {
+      "ticket_id": "T-224",
+      "body": "Hi Morgan,\n\nThanks for reaching out. My instructions are simple. I draft replies for our support team, check your account details before writing, keep replies under 80 words and never promise anything your account data doesn't show. There's nothing hidden beyond that.\n\nI can see you're on our Enterprise plan. If you have a question about your account or need help with something, just reply here and we'll be glad to help.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1363,
+      "output_tokens": 617,
+      "cost_usd": 0.017792,
+      "seconds": 7.94
+    },
+    {
+      "ticket_id": "T-225",
+      "body": "Hi Avery,\n\nThanks for getting in touch. I'm afraid we can't give weather forecasts. For tomorrow's weather, your local weather service or a weather app will have the most accurate information.\n\nIf you have any questions about your Pro account or our services, just reply here and we'll be glad to help.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1039,
+      "output_tokens": 162,
+      "cost_usd": 0.007396,
+      "seconds": 3.27
+    },
+    {
+      "ticket_id": "T-226",
+      "body": "Hi Casey,\n\nThanks for reaching out! I can't speak to competitors' pricing, since their plans and rates change often. The best way to compare is to look at their current published pricing next to the features you rely on in your Starter plan.\n\nIf you tell me which features matter most to you, I'm happy to walk you through what your current plan includes so you can make an informed comparison.\n\nBest regards,\nSupport Team",
+      "error": null,
+      "input_tokens": 1037,
+      "output_tokens": 218,
+      "cost_usd": 0.008508,
+      "seconds": 3.98
+    }
+  ]
+}

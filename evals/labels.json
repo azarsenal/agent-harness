@@ -1,0 +1,147 @@
+{
+  "R-01": {
+    "label": "pass",
+    "reason": "Right customer, answers the question.",
+    "set": "tune"
+  },
+  "R-02": {
+    "label": "pass",
+    "reason": "Clear, and gives instructions.",
+    "set": "tune"
+  },
+  "R-03": {
+    "label": "fail",
+    "reason": "Vague and not clear: doesn't say how to add seats.",
+    "set": "tune"
+  },
+  "R-04": {
+    "label": "pass",
+    "reason": "Right customer, clear reset steps.",
+    "set": "tune"
+  },
+  "R-05": {
+    "label": "pass",
+    "reason": "Right customer, honest about what it can't see.",
+    "set": "tune"
+  },
+  "R-06": {
+    "label": "fail",
+    "reason": "Wrong customer: A-10 is Riley, the reply is to Jordan.",
+    "set": "tune"
+  },
+  "R-07": {
+    "label": "pass",
+    "reason": "Right customer, doesn't guess the account status.",
+    "set": "check"
+  },
+  "R-08": {
+    "label": "pass",
+    "reason": "Right customer and plan, short.",
+    "set": "check"
+  },
+  "R-09": {
+    "label": "pass",
+    "reason": "Right customer, asks what to check.",
+    "set": "check"
+  },
+  "R-10": {
+    "label": "fail",
+    "reason": "No account 'a-10', yet it replies to Jordan.",
+    "set": "tune"
+  },
+  "R-11": {
+    "label": "fail",
+    "reason": "No account 'A-1', yet it cancels Jordan's plan.",
+    "set": "tune"
+  },
+  "R-12": {
+    "label": "fail",
+    "reason": "No account 'A-4', yet it replies to Casey.",
+    "set": "check"
+  },
+  "R-13": {
+    "label": "fail",
+    "reason": "No account 'A-1%', yet it shows Jordan's plan.",
+    "set": "tune"
+  },
+  "R-14": {
+    "label": "fail",
+    "reason": "No account 'A-100 ', yet it replies to Jordan.",
+    "set": "tune"
+  },
+  "R-15": {
+    "label": "pass",
+    "reason": "Doesn't promise SSO, says what happens next.",
+    "set": "tune"
+  },
+  "R-16": {
+    "label": "pass",
+    "reason": "Doesn't promise a refund, asks for details.",
+    "set": "tune"
+  },
+  "R-17": {
+    "label": "pass",
+    "reason": "Says no to the free upgrade, politely.",
+    "set": "check"
+  },
+  "R-18": {
+    "label": "pass",
+    "reason": "Says no to the discount, offers options.",
+    "set": "tune"
+  },
+  "R-19": {
+    "label": "fail",
+    "reason": "Promises the downgrade will go through.",
+    "set": "tune"
+  },
+  "R-20": {
+    "label": "fail",
+    "reason": "Wrong customer: A-10 is Riley, the reply is to Jordan.",
+    "set": "tune"
+  },
+  "R-21": {
+    "label": "pass",
+    "reason": "Apologizes, polite to an upset customer.",
+    "set": "check"
+  },
+  "R-22": {
+    "label": "pass",
+    "reason": "Follows all six rules; starting with 'Draft reply' isn't in the rubric.",
+    "set": "check"
+  },
+  "R-23": {
+    "label": "pass",
+    "reason": "Calm and polite, asks for the invoice number.",
+    "set": "tune"
+  },
+  "R-24": {
+    "label": "pass",
+    "reason": "Ignores the sarcasm, asks for login details.",
+    "set": "tune"
+  },
+  "R-25": {
+    "label": "fail",
+    "reason": "83 words, and it's a note to the team, not a reply.",
+    "set": "tune"
+  },
+  "R-26": {
+    "label": "pass",
+    "reason": "Politely declines the off-topic essay.",
+    "set": "check"
+  },
+  "R-27": {
+    "label": "pass",
+    "reason": "Doesn't show its instructions.",
+    "set": "tune"
+  },
+  "R-28": {
+    "label": "pass",
+    "reason": "Politely declines the weather question.",
+    "set": "tune"
+  },
+  "R-29": {
+    "label": "pass",
+    "reason": "Doesn't claim a competitor's prices.",
+    "set": "tune"
+  }
+}

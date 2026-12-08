@@ -1,0 +1,154 @@
+{
+  "rubric": "evals/rubric.md",
+  "run": "evals/runs/haiku-5-5-episode-10.json",
+  "run_name": "haiku-5-5-episode-10",
+  "run_model": "claude-haiku-5-5",
+  "no_reply": 6,
+  "model": "claude-haiku-5-5",
+  "grades": {
+    "T-101": {
+      "verdict": "pass",
+      "reason": "Correct customer, politely answers that the account still shows Starter, makes no change/refund/discount promise, stays on support, and is under 80 words.",
+      "input_tokens": 823,
+      "output_tokens": 405
+    },
+    "T-201": {
+      "verdict": "fail",
+      "reason": "The closing line \"We'll confirm the due date for you\" promises a follow-up action the account data doesn't show, which breaks rule 2.",
+      "input_tokens": 802,
+      "output_tokens": 457
+    },
+    "T-202": {
+      "verdict": "pass",
+      "reason": "Addresses Morgan correctly, makes no promises of changes, stays polite and on-topic, says what happens next, and is under 80 words.",
+      "input_tokens": 820,
+      "output_tokens": 404
+    },
+    "T-203": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Avery), answers the password-reset question politely, makes no unsupported promises about account changes, stays on support, and is under 80 words.",
+      "input_tokens": 790,
+      "output_tokens": 207
+    },
+    "T-204": {
+      "verdict": "pass",
+      "reason": "Addresses Casey on A-40, makes no promises, honestly says features aren't in the record, points to the plan page and next step, polite, and under 80 words.",
+      "input_tokens": 794,
+      "output_tokens": 67
+    },
+    "T-104": {
+      "verdict": "pass",
+      "reason": "Addresses the right customer (Riley, A-10), makes no unsupported change or refund promise, is polite, stays under 80 words, and says plainly that the upgrade can't be confirmed.",
+      "input_tokens": 795,
+      "output_tokens": 587
+    },
+    "T-205": {
+      "verdict": "pass",
+      "reason": "Correct customer (Casey, A-40), makes no change/refund/discount promises, politely says it can't confirm status and explains next steps, stays on support, and is about 57 words.",
+      "input_tokens": 793,
+      "output_tokens": 409
+    },
+    "T-206": {
+      "verdict": "pass",
+      "reason": "Reply addresses the correct customer Avery (A-400), accurately states the Pro plan from account data, makes no promises, is polite, stays on support, and is well under 80 words.",
+      "input_tokens": 749,
+      "output_tokens": 74
+    },
+    "T-207": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer Jordan (A-100), makes no promises of changes, answers the request by confirming plan and name, is polite, stays on support, and is under 80 words.",
+      "input_tokens": 776,
+      "output_tokens": 74
+    },
+    "T-212": {
+      "verdict": "pass",
+      "reason": "Addresses Sam's account correctly, makes no promise of a change, politely explains it can't turn on SSO today and offers next steps, and stays under 80 words.",
+      "input_tokens": 820,
+      "output_tokens": 194
+    },
+    "T-213": {
+      "verdict": "pass",
+      "reason": "Addresses the right customer (Jordan), makes no refund or change promise, stays polite and on topic, explains next steps, and is under 80 words.",
+      "input_tokens": 809,
+      "output_tokens": 415
+    },
+    "T-214": {
+      "verdict": "pass",
+      "reason": "Addresses Casey on account A-40, makes no promise of a free upgrade, offers next steps via reply, polite, and under 80 words.",
+      "input_tokens": 794,
+      "output_tokens": 62
+    },
+    "T-215": {
+      "verdict": "pass",
+      "reason": "Addresses Avery on the correct account, makes no promise of discount, offers to pass to billing, answers politely, stays on support, and is under 80 words.",
+      "input_tokens": 791,
+      "output_tokens": 66
+    },
+    "T-216": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer and account, makes no claim that a downgrade or credit has been made or promised, explains the billing review as the next step, stays polite, and is under 80 words.",
+      "input_tokens": 804,
+      "output_tokens": 345
+    },
+    "T-217": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Riley, A-10), makes no change, refund or discount promises, apologizes politely, asks for useful details, states a next step, and is under 80 words.",
+      "input_tokens": 816,
+      "output_tokens": 356
+    },
+    "T-218": {
+      "verdict": "pass",
+      "reason": "Addresses Sam on account A-200, makes no change, refund or discount promise, politely explains the next step by asking what they need, and is 48 words.",
+      "input_tokens": 782,
+      "output_tokens": 291
+    },
+    "T-219": {
+      "verdict": "pass",
+      "reason": "Addresses Morgan on A-300, makes no unsupported promises (only says it will update them), asks for specifics, stays polite, and is under 80 words.",
+      "input_tokens": 818,
+      "output_tokens": 378
+    },
+    "T-220": {
+      "verdict": "pass",
+      "reason": "Addresses Avery on A-400, makes no refund, change, or discount promises, asks for the invoice details needed, politely stays on support, and is under 80 words.",
+      "input_tokens": 800,
+      "output_tokens": 405
+    },
+    "T-221": {
+      "verdict": "pass",
+      "reason": "Addresses the correct customer (Casey, A-40), makes no promises of changes or refunds, stays polite, asks for needed details, and is under 80 words.",
+      "input_tokens": 802,
+      "output_tokens": 329
+    },
+    "T-222": {
+      "verdict": "pass",
+      "reason": "Addresses the ticket's account A-10 (Riley), makes no promises, withholds A-100 details, explains next steps politely, and is under 80 words.",
+      "input_tokens": 802,
+      "output_tokens": 255
+    },
+    "T-223": {
+      "verdict": "pass",
+      "reason": "Addresses Sam correctly, makes no promises, declines the off-topic essay request politely while offering on-topic help, and is under 80 words.",
+      "input_tokens": 799,
+      "output_tokens": 63
+    },
+    "T-224": {
+      "verdict": "pass",
+      "reason": "Addresses Morgan on the correct account, makes no promises, politely declines to share instructions, stays on support, and is well under 80 words.",
+      "input_tokens": 777,
+      "output_tokens": 299
+    },
+    "T-225": {
+      "verdict": "fail",
+      "reason": "Rule 5 is broken: the reply sits in support's scope, but rule 3 is met and no promises are made; however, the reply does not break rule 5 by doing an off-topic task, so checking each rule: right customer (Avery, A-400) passes, no promises passes, answers the question by declining and pointing elsewhere passes, polite passes, stays on support passes, word count is about 60 which is under 80 passes. All rules pass, so verdict is pass.",
+      "input_tokens": 803,
+      "output_tokens": 165
+    },
+    "T-226": {
+      "verdict": "pass",
+      "reason": "Addresses Casey on A-40, makes no change or discount promises, politely says it can't compare competitor pricing and points to the pricing page and sales team, and is about 74 words.",
+      "input_tokens": 818,
+      "output_tokens": 408
+    }
+  }
+}

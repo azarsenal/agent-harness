@@ -1134,6 +1134,113 @@ When you're done, stop Phoenix with Control-C in its tab. Your traces stay in `~
 
 Episode 10 fixes T-211, one failure at a time, starting from this trace.
 
+## 35. Fix one failure at a time (evals episode 10)
+
+Two failures, two fixes, one at a time. Each fix gets a test first, so it can't come back.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-10
+git push
+source .venv/bin/activate
+```
+
+**Fix 1: T-211, the account ID with a space.** The Phoenix trace from step 34 showed the whole story:
+the model asked for `A-100`, the guard refused, the model wrote a reply anyway, and the save failed.
+The free template reply never had this problem, because it looks up the ticket's account first. Now
+the live path does too: `model_reply` checks the account before it asks the model. No account, no
+model call, so T-211 stops with "Account not found" and costs nothing.
+
+**Fix 2: replies of 80 words or more.** In episode 8, the grader failed three replies for breaking the
+"under 80 words" rule. Now the harness counts the words. If a reply has 80 or more, it asks the model
+once: "Shorten this reply to under 80 words." A short reply costs nothing extra; a long one costs one
+more small call. It asks only once, so it can never loop.
+
+**The tests** (free, no key). `tests/test_fixes.py` pins both fixes with a pretend model:
+
+```sh
+python -m unittest tests.test_fixes -v 2>&1 | tail -3
+```
+
+```
+Ran 5 tests in 0.036s
+
+OK
+```
+
+**Did it work?** One live Haiku run of all 30 tickets, with the grader reading every reply, is saved in
+`evals/runs/haiku-5-5-episode-10.json` and `evals/grades/run-haiku-5-5-episode-10.json`. Replay it
+next to Episode 8's Haiku run (free, no key):
+
+```sh
+python eval.py --replay evals/runs/haiku-5-5-episode-08.json | tail -1
+python eval.py --replay evals/runs/haiku-5-5-episode-10.json | tail -1
+python report.py --grades evals/grades/run-haiku-5-5-episode-08.json evals/grades/run-haiku-5-5-episode-10.json
+```
+
+```
+Saved as run 1 in data/evals.sqlite3
+Saved as run 2 in data/evals.sqlite3
+Run 1  haiku-5-5-episode-08 claude-haiku-5-5 29 of 30 passed (97%)   $0.0064   112.6 s
+Run 2  haiku-5-5-episode-10 claude-haiku-5-5 30 of 30 passed (100%)  $0.0055    86.7 s
+Grader: run 1 passes 22 of 24 replies; run 2 passes 22 of 24 replies
+
+1 case changed:
+T-211  FAIL → PASS  refused: Account not found. Verify the account ID before drafting.
+```
+
+Your run numbers will be higher if you've replayed runs before; that's fine.
+
+Fix 1 worked: T-211 passes, and nothing else changed. It also made the run cheaper: the six tickets
+with an account that doesn't exist now stop before the model, so they cost nothing.
+
+Fix 2 worked too: no reply in the new run has 80 words or more. One reply, T-205, most likely went
+over and was shortened: it used about 700 more input tokens than the others, the size of one extra
+call. But the grader's score didn't move, 22 of 24 both times. Two things happened:
+
+- The grader can't count. Of the three Episode 8 replies it failed for length, only T-213 was really
+  too long (81 words). T-217 has 70 words and T-219 has 69.
+- This run's two failures are new. T-201 ends "We'll confirm the due date for you", a promise the
+  account data doesn't back: a real failure, the same kind as T-216 in Episode 8. T-225 is the grader's
+  mistake: its own reason ends "All rules pass, so verdict is pass", yet it says fail.
+
+```sh
+python grade.py --replay evals/grades/run-haiku-5-5-episode-10.json | grep -v "^PASS"
+```
+
+The lesson: when code can check a rule, like a word count, let code check it. Use the grader for what
+only a reader can judge, and don't trust one grader run on its own (episode 7 showed that too).
+Promises are the next failure to fix.
+
+**Or live** (about 1 cent for the run, about 1 cent for the grader; set the key with the `read -s` line
+from step 8):
+
+```sh
+python eval.py --live --save data/my-run.json | grep -E "^FAIL|T-211|Cost|passed"
+python grade.py --live --run data/my-run.json --save data/my-grades.json | grep -v "^PASS"
+```
+
+**See the new path in Phoenix** (free: the model is never asked). With Phoenix running (step 34):
+
+```sh
+python harness.py examples/receipt-ticket.json --live --phoenix --db data/phoenix-live.sqlite3
+```
+
+```
+Sending this run to Phoenix at http://localhost:6006
+Error: Account not found. Verify the account ID before drafting.
+```
+
+The new T-211 trace has one step instead of four: **ticket T-211**, in red, with
+`ValueError: Account not found` and a total cost of $0.
+
+When you're done, stop Phoenix with Control-C in its tab.
+
+Episode 11 puts the eval scores into Phoenix and wraps up the series.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

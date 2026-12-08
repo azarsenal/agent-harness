@@ -15,6 +15,7 @@ import tracing
 MODEL = "claude-haiku-5-5"  # evals episode 8: as good as Opus 5.5 on our tickets, about 1/38 of the cost
 MAX_STEPS = 5
 LOOKUP_TRIES = 3
+MAX_WORDS = 80  # replies must stay under this many words
 RUN = time.strftime("%Y-%m-%d %H:%M:%S")  # names this run in the trace
 # Dollars per million tokens (input, output), from Anthropic's pricing page, December 2026.
 PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-haiku-5-5": (0.10, 0.50)}
@@ -230,6 +231,7 @@ def run_tool(connection, ticket, block, timeouts=0):
 
 
 def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0, model=MODEL):
+    lookup_account(connection, ticket["account_id"])  # fix 1: no account, no model call
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise ValueError("Set ANTHROPIC_API_KEY first. The README shows how.")
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
@@ -243,6 +245,7 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0, model=M
         trace(connection, ticket, "resume", f"from the checkpoint ({len(messages)} messages)")
     else:
         messages = [{"role": "user", "content": request}]
+    shortened = False
     fallback = {}  # if the model declines, a fallback model answers (only where there is one)
     if model in FALLBACK_MODELS:
         fallback = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
@@ -264,6 +267,15 @@ def model_reply(connection, ticket, stop_after_lookup=False, timeouts=0, model=M
             reply = "".join(b.text for b in response.content if b.type == "text")
             if not reply.strip():
                 raise ValueError("The model returned an empty reply.")
+            words = len(reply.split())
+            if words >= MAX_WORDS and not shortened:  # fix 2: ask once for a shorter reply
+                trace(connection, ticket, "length", f"{words} words, asked for a shorter reply")
+                messages.append({"role": "assistant", "content": reply})
+                messages.append({"role": "user", "content": (
+                    f"Shorten this reply to under {MAX_WORDS} words. It has {words} words. "
+                    "Answer with the reply text only.")})
+                shortened = True
+                continue
             return reply.strip()
         messages.append({"role": "assistant",
                          "content": [b.to_dict(mode="json") for b in response.content]})

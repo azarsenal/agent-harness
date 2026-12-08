@@ -140,22 +140,29 @@ class PhoenixFlag(unittest.TestCase):
         self.assertIn("Riley", tracer.spans[1].output)
         self.assertIsNone(tracer.spans[1].status)
 
-    def test_a_failed_save_is_inside_the_ticket_span(self):
-        # T-211's account ID has a space: the guard refuses the lookup, and the save fails.
-        # The ticket span must see that error, so Phoenix marks the trace as failed.
+    def test_unknown_account_error_is_inside_the_ticket_span(self):
+        # T-211's account ID has a space. Since episode 10 the harness stops before the model,
+        # and the ticket span sees that error, so Phoenix marks the trace as failed.
         tracer = FakeTracer()
         tracing._tracer = tracer
         ticket = {"ticket_id": "T-211", "account_id": "A-100 ", "message": "Where is my receipt?"}
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
-             mock.patch("harness.anthropic.Anthropic", lambda *a, **k: FakeClient(reply="Hi, here it is.")), \
-             contextlib.redirect_stdout(io.StringIO()), self.assertRaises(Exception):
+             mock.patch("harness.anthropic.Anthropic", lambda *a, **k: FakeClient()), \
+             contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
             harness.save_draft(self.db, ticket, live=True)
-        self.assertEqual(tracer.spans[0].name, "ticket T-211")
-        self.assertEqual(tracer.spans[0].error, "IntegrityError")
-        self.assertIn("only look up this ticket's account", tracer.spans[1].output)
-        self.assertEqual(tracer.spans[1].status.status_code.name, "ERROR")  # the refused lookup shows red
-        self.assertIn("only look up this ticket's account", tracer.spans[1].status.description)
+        self.assertEqual([(s.name, s.error) for s in tracer.spans], [("ticket T-211", "ValueError")])
 
+    def test_a_refused_lookup_shows_red(self):
+        # The model asks for another account: the guard refuses, and that step is marked failed.
+        tracer = FakeTracer()
+        tracing._tracer = tracer
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
+             mock.patch("harness.anthropic.Anthropic", lambda *a, **k: FakeClient(ask="A-100")), \
+             contextlib.redirect_stdout(io.StringIO()):
+            harness.save_draft(self.db, TICKET, live=True)
+        self.assertIn("only look up this ticket's account", tracer.spans[1].output)
+        self.assertEqual(tracer.spans[1].status.status_code.name, "ERROR")
+        self.assertIn("only look up this ticket's account", tracer.spans[1].status.description)
 
 if __name__ == "__main__":
     unittest.main()

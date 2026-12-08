@@ -1,2 +1,4 @@
-# The tracing client for --phoenix (evals episode 9). Phoenix itself goes in its own folder: README step 34.
+# The tracing client for --phoenix (evals episode 9) and the client to_phoenix.py uses for annotations
+# (episode 11). Phoenix itself goes in its own folder: README step 34.
 arize-phoenix-otel==0.17.3
+arize-phoenix-client==3.8.0

@@ -29,6 +29,13 @@ class FakeSpan:
     def __init__(self, name, kind, log):
         self.name, self.kind, self.log = name, kind, log
         self.input = self.output = self.error = self.status = None
+        self.attributes, self.id = {}, len(log.spans) + 1  # each span gets its own ID
+
+    def set_attribute(self, key, value):
+        self.attributes[key] = value
+
+    def get_span_context(self):
+        return types.SimpleNamespace(span_id=self.id)
 
     def set_input(self, value):
         self.input = value

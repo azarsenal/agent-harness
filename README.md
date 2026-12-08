@@ -1241,6 +1241,97 @@ When you're done, stop Phoenix with Control-C in its tab.
 
 Episode 11 puts the eval scores into Phoenix and wraps up the series.
 
+## 36. Scores in Phoenix (evals episode 11)
+
+The last episode of the series puts the eval scores where the traces are. `to_phoenix.py` reads saved
+results from disk and sends them to Phoenix: one trace per ticket, with its scores as **annotations**,
+labels attached to a step. It never calls a model, so it's free and needs no key.
+
+**Get this episode:**
+
+```sh
+cd ~/Projects/agent-harness
+pwd
+git pull --no-edit upstream evals-11
+git push
+source .venv/bin/activate
+pip install -r requirements-phoenix.txt
+```
+
+The last line adds Phoenix's client library, which sends the annotations. Start Phoenix in its second
+Terminal tab, as in step 34, if it isn't running.
+
+**Send a run.** Episode 10's run, with the grader's verdicts from step 35:
+
+```sh
+python to_phoenix.py --run evals/runs/haiku-5-5-episode-10.json --grades evals/grades/run-haiku-5-5-episode-10.json
+```
+
+```
+Sending this run to Phoenix at http://localhost:6006
+Sent 30 traces and 54 annotations to the Phoenix project haiku-5-5-episode-10
+Open http://localhost:6006 and click haiku-5-5-episode-10.
+```
+
+Each ticket gets two annotations: **rules**, the code checks from `eval.py` (pass or fail), and
+**grader**, Haiku's verdict and its reason. Tickets with no reply have no grader annotation, so
+30 + 24 = 54. A ticket that fails its rules is red.
+
+Send episode 8's run too, so you can compare. Its T-211 is red:
+
+```sh
+python to_phoenix.py --run evals/runs/haiku-5-5-episode-08.json --grades evals/grades/run-haiku-5-5-episode-08.json
+```
+
+```
+Sending this run to Phoenix at http://localhost:6006
+Sent 30 traces and 54 annotations to the Phoenix project haiku-5-5-episode-08
+Open http://localhost:6006 and click haiku-5-5-episode-08.
+```
+
+**Send your labels.** Your labels from episode 5, next to the grader's verdicts from episode 6:
+
+```sh
+python to_phoenix.py --labels evals/labels.json --grades evals/grades/rubric-v1-haiku-5-5.json
+```
+
+```
+Sending this run to Phoenix at http://localhost:6006
+Sent 29 traces and 87 annotations to the Phoenix project labeled-replies
+Open http://localhost:6006 and click labeled-replies.
+```
+
+Each reply gets **human label** (yours), **grader**, and **agreement** (agree or disagree).
+
+**Filter by a score.** In Phoenix, open a project and click the **Spans** tab. Replace the text in the
+filter box with one of these, and press Return:
+
+```
+annotations['grader'].label == 'fail'
+annotations['agreement'].label == 'disagree'
+annotations['rules'].label == 'fail'
+```
+
+The first leaves two tickets in the episode 10 run: T-201, a promise the account data doesn't back, and
+T-225, where the grader's own reason says the rules pass. The second leaves R-03 and R-19, two replies
+you failed for a promise and the grader passed. The third, in the episode 8 project, leaves T-211, in red.
+
+Click a ticket to open it, then **Annotations**, then **Table**: each score with its kind (CODE, LLM or
+HUMAN), its label, and its reason, next to the ticket and the reply.
+
+Running `to_phoenix.py` twice sends the same results twice, so each ticket shows up twice. That's
+harmless; to start clean, delete the project in Phoenix (the ... menu on its card).
+
+**The series, in four steps:**
+
+1. **Measure:** 30 tickets with rule checks (episode 1), on every push (episode 3), with a history of
+   every run (episode 4).
+2. **Understand:** your labels (episode 5), a grader checked against them (episodes 6 and 7), and a
+   trace of a failing ticket (episode 9).
+3. **Improve:** one failure at a time, each fix with a test first (episode 10).
+4. **Prove:** the same 30 tickets again, compared run to run (episodes 8 and 10), and now every score
+   next to its trace.
+
 ## Coming back later
 
 Your files and the database stay on disk. In a new Terminal window:

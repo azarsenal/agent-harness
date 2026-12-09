@@ -15,6 +15,42 @@ The video series walks through every step.
 Each episode has its own branch (`episode-02`, `episode-03`, …) holding exactly the code that
 episode shows. `main` is the latest. Download the branch for the episode you're watching.
 
+## Watch the series
+
+Two video series, about 3 minutes an episode. Each row links the video, the code exactly as that
+episode shows it, and the steps below that go with it.
+
+**Series 1: Build an agent harness** ([playlist](https://www.youtube.com/playlist?list=PLUqQredc77I8))
+
+| # | Video | Code | Steps |
+|---|---|---|---|
+| 1 | [Install Python](https://www.youtube.com/watch?v=nXnBvVEVV8E) | — | [1](#1-install-python-episode-1) |
+| 2 | [Run your first agent harness](https://www.youtube.com/watch?v=ZpYuTI-f2qg) | [`episode-02`](https://github.com/azarsenal/agent-harness/tree/episode-02) | [2–7](#2-make-the-project-folder) |
+| 3 | [Follow the first tool call](https://www.youtube.com/watch?v=uR18piqeT-M) | [`episode-03`](https://github.com/azarsenal/agent-harness/tree/episode-03) | [8–10](#8-get-an-api-key-episode-3) |
+| 4 | [Stop and resume a run](https://www.youtube.com/watch?v=MsR5-6reVFM) | [`episode-04`](https://github.com/azarsenal/agent-harness/tree/episode-04) | [11–13](#11-stop-a-run-after-the-lookup-episode-4) |
+| 5 | [Recover from a timeout](https://www.youtube.com/watch?v=OA1NJBEhTKc) | [`episode-05`](https://github.com/azarsenal/agent-harness/tree/episode-05) | [14–16](#14-when-every-try-times-out-episode-5) |
+| 6 | [Read a trace](https://www.youtube.com/watch?v=i0jyQSnc7js) | [`episode-06`](https://github.com/azarsenal/agent-harness/tree/episode-06) | [17–19](#17-a-reply-for-the-wrong-account-episode-6) |
+| 7 | [Build an eval](https://www.youtube.com/watch?v=n_xxqdjQieU) | [`episode-07`](https://github.com/azarsenal/agent-harness/tree/episode-07) | [20–21](#20-run-the-eval-episode-7) |
+| 8 | [Fix it and prove it](https://www.youtube.com/watch?v=m3M-xBWmsPY) | [`episode-08`](https://github.com/azarsenal/agent-harness/tree/episode-08) | [22–24](#22-fix-the-lookup-episode-8) |
+
+**Series 2: Evals and observability** ([playlist](https://www.youtube.com/playlist?list=PLdj-RJDTVXag))
+
+| # | Video | Code | Steps |
+|---|---|---|---|
+| 1 | [From 4 tests to 30](https://www.youtube.com/watch?v=GsBTC62x3y8) | [`evals-01`](https://github.com/azarsenal/agent-harness/tree/evals-01) | [25–26](#25-from-4-tests-to-30-evals-episode-1) |
+| 2 | [Git and GitHub](https://www.youtube.com/watch?v=UsyP5K2pBPc) | [`evals-02`](https://github.com/azarsenal/agent-harness/tree/evals-02) | [27](#27-git-and-github-evals-episode-2) |
+| 3 | [Run it on every change](https://www.youtube.com/watch?v=zJCqIu27dig) | [`evals-03`](https://github.com/azarsenal/agent-harness/tree/evals-03) | [28](#28-run-the-checks-on-every-change-evals-episode-3) |
+| 4 | [Keep score over time](https://www.youtube.com/watch?v=WlOnwetoMXg) | [`evals-04`](https://github.com/azarsenal/agent-harness/tree/evals-04) | [29](#29-keep-score-over-time-evals-episode-4) |
+| 5 | [What a good reply is](https://www.youtube.com/watch?v=0x03obCsPaM) | [`evals-05`](https://github.com/azarsenal/agent-harness/tree/evals-05) | [30](#30-what-a-good-reply-is-evals-episode-5) |
+| 6 | [An AI grader](https://www.youtube.com/watch?v=1z86TwFnCfU) | [`evals-06`](https://github.com/azarsenal/agent-harness/tree/evals-06) | [31](#31-an-ai-grader-evals-episode-6) |
+| 7 | [Grade the grader](https://www.youtube.com/watch?v=daAERHLBINY) | [`evals-07`](https://github.com/azarsenal/agent-harness/tree/evals-07) | [32](#32-grade-the-grader-evals-episode-7) |
+| 8 | [Compare two models](https://www.youtube.com/watch?v=d-5fSuNMyAY) | [`evals-08`](https://github.com/azarsenal/agent-harness/tree/evals-08) | [33](#33-compare-two-models-evals-episode-8) |
+| 9 | [See it in Phoenix](https://www.youtube.com/watch?v=XLVx43u8DNI) | [`evals-09`](https://github.com/azarsenal/agent-harness/tree/evals-09) | [34](#34-see-it-in-phoenix-evals-episode-9) |
+| 10 | [Fix one failure at a time](https://www.youtube.com/watch?v=0GmPIGegoxY) | [`evals-10`](https://github.com/azarsenal/agent-harness/tree/evals-10) | [35](#35-fix-one-failure-at-a-time-evals-episode-10) |
+| 11 | [Scores in Phoenix](https://www.youtube.com/watch?v=yY0HolVL2JA) | [`evals-11`](https://github.com/azarsenal/agent-harness/tree/evals-11) | [36](#36-scores-in-phoenix-evals-episode-11) |
+
+The narration in these videos is a cloned voice, and some episodes open with a generated avatar.
+
 ## 1. Install Python (episode 1)
 
 Download a stable Python 3 macOS installer from the
